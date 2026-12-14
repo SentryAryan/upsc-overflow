@@ -271,3 +271,45 @@ on Fluid compute) or accepting the cold penalty. Re-measure cold first
 byte on the new preview (wait ~5 minutes idle between runs); if it is
 still ~8–10 s, that remainder needs an explicit accept-or-provision
 decision before the final PR to `master`.
+
+## 8. Final preview re-measure (2026-12-14, commit `2d82d6e`)
+
+Measured by Aryan's session on the branch preview (signed-in browser,
+preview of `feat/mix-design-system-ary179`, region confirmed
+`bom1::bom1` — Mumbai, matching Atlas ap-south-1). The question page
+`/question/6966bd5314410725d586fb61` was loaded after 5+ minutes with
+no visits to that page, then repeatedly while warm.
+
+| Load | TTFB (server first byte) | Fully streamed / load event | LCP |
+|---|---|---|---|
+| Cold (first after ~5 min idle, 16:19 UTC) | **203 ms** (includes browser time, so server first byte is at most 0.2 s) | 2.64 s / 2.65 s | No number — see caveat below; use the 2.65 s load as the upper bound for content on screen |
+| Warm (4 repeat loads) | 34–36 ms | 0.51 s, 1.59 s, 1.75 s, 0.58 s | No number — see caveat below |
+| Warm LCP on commit `0521d95` (previous measure) | ~40 ms | 0.7–0.8 s (load event) | **1.25 s, 1.28 s, 1.26 s** |
+
+The streamed-complete times above are consistent with the earlier
+warm LCP of 1.25–1.28 s. Aryan also opened the question page with the
+most comments himself, reported it loaded very quickly, and was
+satisfied with it.
+
+### Caveats — do not over-read the old 10 s number
+
+- **Missing LCP numbers in this batch:** the browser's LCP performance
+  API returned nothing on these loads, so there are no LCP values for
+  the cold/warm runs in this table. The load/streamed-complete times
+  are the upper bound; the last confirmed warm LCP remains
+  1.25–1.28 s from `0521d95`.
+- **Browser-side stall, not server cold start:** one load in this
+  batch showed an 11.8 s first byte, but its resource timing showed
+  `requestStart` at 11.78 s with the server answering 37 ms after the
+  request was sent — the stall happened in the browser before the
+  request left, not on the server. The earlier "cold first byte
+  10.1 s" reading did not record `requestStart`, so it cannot be
+  proven to be the same thing — treat the real server cold start as
+  the 203 ms TTFB / 2.65 s load run above.
+
+### Verdict
+
+Cold time is now well under 5 s (203 ms TTFB, 2.65 s load cold), warm
+TTFB is 34–36 ms, and warm LCP was confirmed at 1.25–1.28 s before
+streaming. Nothing remains to accept on cold starts: the final PR
+`feat/mix-design-system-ary179` → `master` proceeds.
