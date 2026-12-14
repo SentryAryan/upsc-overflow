@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Save from "@/db/models/save.model";
 import dbConnect from "@/db/dbConnect";
 import { fetchQuestionById } from "@/lib/server/questions";
@@ -16,6 +17,12 @@ import { QuestionType } from "@/db/models/question.model";
 // behavior stays in QuestionPageClient, seeded from these props.
 // Not-found parity: the old client page showed "Question not found" for
 // invalid ids and API 404s alike; passing nulls reproduces that exactly.
+//
+// Cold-start follow-up (ARY-183): the data fetch sits behind <Suspense> so
+// the layout shell streams as the first byte and only the question content
+// waits on auth + MongoDB connect + Clerk user lookup. Those legs still
+// gate LCP, but TTFB no longer includes them. auth() and dbConnect() also
+// start together instead of one after the other.
 export default async function QuestionPage({
   params,
 }: {
@@ -36,10 +43,30 @@ export default async function QuestionPage({
     );
   }
 
-  const { userId } = await auth();
+  return (
+    <Suspense
+      fallback={
+        <div
+          aria-busy="true"
+          className="w-full max-w-3xl space-y-4 px-4 py-6"
+        >
+          <div className="h-8 w-3/4 animate-pulse rounded bg-muted" />
+          <div className="h-4 w-full animate-pulse rounded bg-muted" />
+          <div className="h-4 w-5/6 animate-pulse rounded bg-muted" />
+        </div>
+      }
+    >
+      <QuestionData questionId={questionId} />
+    </Suspense>
+  );
+}
+
+async function QuestionData({ questionId }: { questionId: string }) {
+  const authPromise = auth();
+  const dbPromise = dbConnect();
+  const [{ userId }] = await Promise.all([authPromise, dbPromise]);
 
   try {
-    await dbConnect();
     const [data, save] = await Promise.all([
       fetchQuestionById(questionId, userId),
       userId

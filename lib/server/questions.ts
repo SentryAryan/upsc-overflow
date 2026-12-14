@@ -711,16 +711,19 @@ export async function fetchQuestionById(
     orClauses.push({ comment: { $in: allCommentIds } });
   }
 
-  const likes = await Like.find({ $or: orClauses }).lean();
-  const likeRecords = likes as unknown as Array<Record<string, unknown>>;
-
-  const users = await getClerkUsersByIds([
+  // The likes query and the Clerk user lookup are independent (both only
+  // need ids already in hand), so run them concurrently instead of paying
+  // a full Clerk API round trip (~0.3-0.6 s from bom1) after the query.
+  const usersPromise = getClerkUsersByIds([
     questionRecord.asker as string,
     ...answers.map((a) => a.answerer as string),
     ...[...questionComments, ...answerComments].map(
       (c) => c.commenter as string
     ),
   ]);
+  const likes = await Like.find({ $or: orClauses }).lean();
+  const likeRecords = likes as unknown as Array<Record<string, unknown>>;
+  const users = await usersPromise;
 
   const questionBuckets = bucketLikes(likeRecords, "question", userId);
   const answerBuckets = bucketLikes(likeRecords, "answer", userId);

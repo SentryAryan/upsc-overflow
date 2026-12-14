@@ -35,7 +35,9 @@ const dbConnect = async (): Promise<typeof mongoose> => {
 
   // Concurrent requests share the same connect attempt.
   cached.promise ??= mongoose
-    .connect(uri)
+    // Fail a stuck first selection in 5 s instead of the driver default
+    // 30 s; a healthy bom1->Atlas connect completes in well under 1 s.
+    .connect(uri, { serverSelectionTimeoutMS: 5000 })
     .then((conn) => {
       cached.conn = conn;
       if (process.env.NODE_ENV !== "production") {

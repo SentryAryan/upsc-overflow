@@ -1,4 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["bom1"]
+  "regions": ["bom1"],
+  "functions": {
+    "app/question/*/page.tsx": {
+      "memory": 2048
+    },
+    "app/page.tsx": {
+      "memory": 2048
+    }
+  }
 }

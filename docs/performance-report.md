@@ -201,3 +201,73 @@ reverted before commit):
 authenticated session): `x-vercel-id` should read `bom1::bom1::...`,
 and question-page LCP target < 2.5 s warm. Final PR to `master` only
 after both pass.
+
+## 7. Cold-start follow-up (2026-12-14, after preview re-measure)
+
+Preview re-measure on commit `0521d95` (authenticated, branch preview):
+
+| Check | Result |
+|---|---|
+| Region (`x-vercel-id` on 3 requests) | **PASS** — `bom1::bom1::...` (was `bom1::iad1::...`); functions now run in Mumbai with Atlas ap-south-1 |
+| Warm question-page LCP | **PASS** — 1.25 / 1.28 / 1.26 s (TTFB ~40 ms); was 5.4 s / 2.6 s before server-rendering |
+| Cold first byte (after ~minutes idle) | **FAIL** — TTFB 10.1 s, load 10.9 s, LCP 14.4 s on the cold load; the very next load was 40 ms TTFB / 1.25 s LCP (was 19 s in the original report) |
+
+### Where a cold load spends its time
+
+Measured locally against the same Atlas cluster (fresh `next start`
+process = cold module state; Clerk `protect()` bypassed locally for the
+smoke only, restored before commit):
+
+| Leg | Local measurement |
+|---|---|
+| Module init (`mongoose`, `@clerk/backend`, `@clerk/nextjs/server` requires) | 100 ms / 32 ms / 67 ms |
+| First hit on `/api/health-check` (middleware + route cold) | 89 ms (warm 6 ms) |
+| Mongoose first connect (SRV + TLS + auth, bom1→Atlas class) | ~0.82 s |
+| Clerk dev-instance JWKS fetch (cold, per edge instance) | 0.17–0.22 s |
+| Clerk Backend API round trip (from bom1, US API) | ~0.3–0.6 s |
+| Question page, fresh process: TTFB (streamed shell) | **0.35 s** |
+| Question page, fresh process: total (incl. connect + queries + Clerk lookup) | **1.95 s** |
+| Question page, warm total | **0.40 s** |
+
+So the app-side cold delta over warm is ~1.5 s. The preview's 10.1 s
+TTFB (which pre-streaming also included the full data wait) cannot be
+explained by module imports, model registration, or DB connect. The
+remaining time splits across two separately-provisioned Vercel
+functions that must both cold-start in series in `bom1`: the Edge
+middleware function (254 KB bundle; first request also pays the Clerk
+JWKS fetch) and the Node page function (7.1 MB / 681 files of traced
+output — Mongoose/MongoDB driver plus SSR chunks — to unpack and parse
+at the default memory/CPU allocation). Keeping `middleware.ts` on the
+Edge runtime was deliberate: an Edge isolate spin-up is far cheaper
+than a Node container, and the Clerk JWKS leg is a network fetch that
+costs the same in either runtime; Next 16 `proxy.ts` (Node runtime)
+would add a container cold start in series, not remove one.
+
+### Fixes applied
+
+- **Streamed shell:** the question data fetch now sits behind
+  `<Suspense>`, so first byte is layout + skeleton after init instead
+  of waiting for auth + connect + queries + Clerk lookup. LCP still
+  waits for the data; TTFB no longer includes those legs.
+- **Parallel legs:** `auth()` and `dbConnect()` start together in the
+  page; inside `fetchQuestionById`, the batched Clerk user lookup now
+  runs concurrently with the likes query instead of after it (warm
+  total locally 0.53–0.61 s → 0.40 s on the same question).
+- **Memory:** `vercel.json` pins 2048 MB functions for the question
+  page and home (Vercel allocates CPU with memory, which cuts
+  unpack/parse time on cold start).
+- `dbConnect` sets `serverSelectionTimeoutMS: 5000` (driver default
+  30 s) so a stuck first selection fails fast instead of hanging.
+
+Verified locally: fresh-process cold TTFB 0.35 s / total 1.95 s (above),
+warm total 0.40 s, invalid id still renders "Question not found",
+`test:unit` 17/17, `tsc` only the 3 pre-existing errors, build passes.
+
+**Still platform-bound:** the residual cold time on the preview is
+Vercel provisioning/unpacking two idle-scaled functions in `bom1` plus
+the cold Clerk JWKS fetch — no app code change removes scale-to-zero.
+Options are Vercel plan features (e.g. provisioned/minimum instances
+on Fluid compute) or accepting the cold penalty. Re-measure cold first
+byte on the new preview (wait ~5 minutes idle between runs); if it is
+still ~8–10 s, that remainder needs an explicit accept-or-provision
+decision before the final PR to `master`.
