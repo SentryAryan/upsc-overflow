@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Generate Mix-system screen previews (ARY-180). Designs only - no app code.
+"""Generate Mix-system screen previews (ARY-180, revised). Designs only.
 
 Run: python3 design-system/screens/generate_previews.py
 Writes standalone HTML pages under design-system/screens/preview/.
-Each page carries (a) a shared topbar/sidebar chrome-identical shell and
-(b) scope tokens: .scope-ed = System A Editorial, .scope-ar = System B Arena.
+Revised per approval rejection (2026-12-14): ONE shared foundation everywhere
+(.scope-ar reuses the Editorial neutrals/background/fonts/radii). Arena is an
+accent treatment inside practice content only: electric-blue primary for
+timers, scores and test actions, JetBrains Mono (.tnum) for the timer numerals,
+volt lime only for streaks/achievement. Topbar/sidebar chrome tokens are
+locked to Editorial values in both scopes, so Home -> Test -> Result -> Home
+never recolours.
 Theme via ?theme=dark or the toggle (same mechanism as preview-system-a/b).
 """
 import pathlib
@@ -23,22 +28,27 @@ CSS = r"""
  --muted:#1E2A23;--muted-foreground:#9DB3A4;--accent:#2A2013;--accent-foreground:#E8A33D;--border:#2A3A30;
  --ring:#8FD0A6;--volt:#E8A33D;--volt-ink:#141310;--flag:#E8A33D;--bar-bg:#0F1713F2;--mark-bg:#8FD0A6;--mark-fg:#0F1713;
  --alt-av:#22352A;--alt-av-fg:#EDE8DA;--ok-bg:#17301F;--ok-fg:#9BD8AF;--ok-bd:#2A4A34;--warn-bg:#2E2410;--err-bg:#331614;--err-fg:#FFA69E;--err-bd:#5C2A26;--glow:none}
-.scope-ar{--background:#F4F6FB;--foreground:#0B1220;--card:#FFFFFF;--primary:#2743D6;--primary-foreground:#FFFFFF;
- --muted:#E6EAF3;--muted-foreground:#5A6577;--accent:#E3E9FF;--accent-foreground:#2743D6;--border:#D9DEEB;
- --ring:#2743D6;--volt:#AACC00;--volt-ink:#334D00;--flag:#4D7C0F;--bar-bg:#F4F6FBF2;--mark-bg:#0B1220;--mark-fg:#C6F135;
- --alt-av:#E3E9FF;--alt-av-fg:#2743D6;--ok-bg:#EEF7DC;--ok-fg:#3F6212;--ok-bd:#CBE8A0;--warn-bg:#FEF3C7;--err-bg:#FEE2E2;--err-fg:#991B1B;--err-bd:#FECACA;
- --font-display:"Space Grotesk",sans-serif;--font-sans:"Outfit",system-ui,sans-serif;--font-mono:"JetBrains Mono",monospace;
- --r-sm:8px;--r-md:12px;--r-lg:16px;--r-btn:999px;--glow:none}
-.dark .scope-ar{--background:#080D18;--foreground:#EDF1F8;--card:#0E1626;--primary:#7D9BFF;--primary-foreground:#080D18;
- --muted:#16223C;--muted-foreground:#93A1BB;--accent:#1B2B52;--accent-foreground:#AEBFFF;--border:#22304D;
- --ring:#7D9BFF;--volt:#C6F135;--volt-ink:#0B1220;--flag:#C6F135;--bar-bg:#080D18F2;--mark-bg:#C6F135;--mark-fg:#0B1220;
- --alt-av:#1B2B52;--alt-av-fg:#AEBFFF;--ok-bg:#1A2B0E;--ok-fg:#C6F135;--ok-bd:#3A521F;--warn-bg:#2E2308;--err-bg:#33141A;--err-fg:#FDA4AF;--err-bd:#5C2434}
+/* Arena scope = SAME Editorial foundation (neutrals, fonts, radii) + blue practice accent only */
+.scope-ar{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#2743D6;--primary-foreground:#FFFFFF;
+ --muted:#EFE8D6;--muted-foreground:#5C665E;--accent:#E3E9FF;--accent-foreground:#2743D6;--border:#D8CFB8;
+ --ring:#2743D6;--volt:#AACC00;--volt-ink:#334D00;--flag:#4D7C0F;--bar-bg:#FAF6EEF2;--mark-bg:#1E5B3F;--mark-fg:#FAF6EE;
+ --alt-av:#ECE3CB;--alt-av-fg:#1E5B3F;--ok-bg:#EAF3EC;--ok-fg:#175C37;--ok-bd:#B9D8C3;--warn-bg:#FBF0DC;--err-bg:#FDECEA;--err-fg:#9E2019;--err-bd:#F3C3BE;
+ --font-display:"Fraunces",Georgia,serif;--font-sans:"Instrument Sans",system-ui,sans-serif;--font-mono:"IBM Plex Mono",monospace;
+ --r-sm:6px;--r-md:10px;--r-lg:14px;--r-btn:10px;--glow:0 1px 2px rgba(28,36,32,.05)}
+.dark .scope-ar{--background:#0F1713;--foreground:#EDE8DA;--card:#17211B;--primary:#7D9BFF;--primary-foreground:#0F1713;
+ --muted:#1E2A23;--muted-foreground:#9DB3A4;--accent:#1B2B52;--accent-foreground:#AEBFFF;--border:#2A3A30;
+ --ring:#7D9BFF;--volt:#C6F135;--volt-ink:#0B1220;--flag:#C6F135;--bar-bg:#0F1713F2;--mark-bg:#8FD0A6;--mark-fg:#0F1713;
+ --alt-av:#22352A;--alt-av-fg:#EDE8DA;--ok-bg:#17301F;--ok-fg:#9BD8AF;--ok-bd:#2A4A34;--warn-bg:#2E2410;--err-bg:#331614;--err-fg:#FFA69E;--err-bd:#5C2A26;--glow:none}
+/* chrome lock: topbar/sidebar always carry Editorial tokens, never the Arena accent */
+.scope-ar .topbar,.scope-ar .sidebar{--primary:#1E5B3F;--primary-foreground:#FAF6EE;--accent:#F3E7CF;--accent-foreground:#7C4A03;--ring:#1E5B3F;--mark-bg:#1E5B3F;--mark-fg:#FAF6EE;--alt-av:#ECE3CB;--alt-av-fg:#1E5B3F}
+.dark .scope-ar .topbar,.dark .scope-ar .sidebar{--primary:#8FD0A6;--primary-foreground:#0F1713;--accent:#2A2013;--accent-foreground:#E8A33D;--ring:#8FD0A6;--mark-bg:#8FD0A6;--mark-fg:#0F1713;--alt-av:#22352A;--alt-av-fg:#EDE8DA}
+.scope-ar .tnum{font-family:"JetBrains Mono",monospace}
 body{margin:0;font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 .scope-ed,.scope-ar{background:var(--background);color:var(--foreground);font-family:var(--font-sans);min-height:100vh}
 .scopewrap{min-height:0;background:transparent}
 .frames>div{min-width:0}
-/* shared chrome: identical geometry in both scopes (softened treatment) */
+/* shared chrome: identical foundation + geometry in both scopes (revised Mix) */
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
@@ -67,7 +77,6 @@ a{color:inherit;text-decoration:none}
 .kicker{font-family:var(--font-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--primary);font-weight:700;margin:0 0 10px}
 .masthead{padding:30px 0 22px;border-bottom:1px solid var(--border)}
 .masthead h1,.pagehead h1{font-family:var(--font-display);font-size:clamp(30px,4vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;font-weight:650}
-.scope-ar .masthead h1,.scope-ar .pagehead h1{font-weight:700}
 .pagehead{padding:26px 0 18px;border-bottom:1px solid var(--border);margin-bottom:20px}
 .lede{font-size:17px;line-height:1.55;color:var(--muted-foreground);max-width:66ch;margin:0 0 18px}
 .searchrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -89,7 +98,6 @@ a{color:inherit;text-decoration:none}
 .flag2{font-family:var(--font-mono);font-size:11px;color:var(--volt-ink);background:var(--volt);padding:3px 8px;border-radius:var(--r-sm);font-weight:700}
 .time{margin-left:auto;font-family:var(--font-mono);font-size:11.5px;color:var(--muted-foreground)}
 .qcard h3{font-family:var(--font-display);font-size:20px;line-height:1.3;margin:0 0 7px}
-.scope-ar .qcard h3{font-weight:600}
 .qcard:hover h3{color:var(--primary)}
 .excerpt{color:var(--muted-foreground);font-size:14.5px;line-height:1.58;margin:0 0 11px}
 .tags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
@@ -190,7 +198,7 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 
 FONTS = ('<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700'
  '&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700'
- '&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">')
+ '&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">')
 
 THEME_JS = """
 <script>
@@ -504,12 +512,12 @@ def ar_practice():
 <div class="card"><p class="kicker">Subject sprint</p><h3>Economy rapid-fire</h3><p class="excerpt">15 questions, 10 minutes. RBI + budget data.</p><button class="btn outline">Start · 15 Qs</button></div>
 <div class="card"><p class="kicker">Subject sprint</p><h3>Geography maps</h3><p class="excerpt">20 questions, 15 minutes. Rivers, passes, NP.</p><button class="btn outline">Start · 20 Qs</button></div>
 <div class="card"><p class="kicker">Revision</p><h3>Error-log replay</h3><p class="excerpt">Your 31 missed questions, re-shuffled.</p><button class="btn primary">Replay mistakes</button></div></div></main>"""
-    page("arena-practice.html", "Practice (/practice) - Arena", "scope-ar", b, ("/practice", "B Arena"))
+    page("arena-practice.html", "Practice (/practice) - Arena", "scope-ar", b, ("/practice", "Arena accent"))
 
 def ar_test():
     b = topbar("practice") + f"""<main class="shell"><div class="pagehead"><p class="kicker">Test runner · Daily 25</p>
 <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0">Polity sprint - question 14/25</h1>
-<span class="metrics" style="margin-left:auto"><span style="font-size:15px;padding:9px 16px">⏱ 07:42 left</span></span></div>
+<span class="metrics" style="margin-left:auto"><span class="tnum" style="font-size:15px;padding:9px 16px">⏱ 07:42 left</span></span></div>
 <div class="bar blue" style="margin-top:14px"><i style="width:56%"></i></div></div>
 <div class="layout" style="padding-top:0"><section>
 <div class="qmeta"><span class="subj">GS-II · Polity</span><span class="flag">-1.0 negative</span><span class="time">Q14 · 0.8 min avg</span></div>
@@ -524,15 +532,15 @@ def ar_test():
 <button>6</button><button class="done">7</button><button class="done">8</button><button>9</button><button class="done">10</button>
 <button class="done">11</button><button>12</button><button class="done">13</button><button class="now">14</button><button>15</button>
 <button>16</button><button>17</button><button>18</button><button>19</button><button>20</button></div>
-<p class="panelsub">13 ANSWERED · 7 LEFT · BLUE = NEXT</p></section>
+<p class="panelsub">13 ANSWERED · 7 LEFT · BLUE = ANSWERED · OUTLINE = CURRENT</p></section>
 <section class="panel"><h4>Live accuracy</h4><div class="bignum" style="font-size:36px">87%</div><p class="panelnote">Last sprint. This test counts once submitted.</p></section></aside></div></main>"""
-    page("arena-test.html", "Test (/test) - Arena", "scope-ar", b, ("/test", "B Arena"))
+    page("arena-test.html", "Test (/test) - Arena", "scope-ar", b, ("/test", "Arena accent"))
 
 def ar_test_view():
     b = topbar("practice") + f"""<main class="shell"><div class="pagehead"><p class="kicker">Test viewer · Your attempt</p><h1 style="font-size:34px">Daily 25 - result &amp; review.</h1></div>
 <div class="statgrid">
 <div class="stat"><div class="n">87%</div><div class="l">Score</div><div class="d">21 / 25 correct</div></div>
-<div class="stat"><div class="n" style="color:var(--flag)">3</div><div class="l">Wrong (-3.0)</div><div class="d">Review below</div></div>
+<div class="stat"><div class="n" style="color:var(--err-fg)">3</div><div class="l">Wrong (-3.0)</div><div class="d">Review below</div></div>
 <div class="stat"><div class="n">1</div><div class="l">Skipped</div><div class="d">Q19 · maps</div></div>
 <div class="stat"><div class="n">#07</div><div class="l">Rank this week</div><div class="d">Volt = earned today ✓</div></div></div>
 <section class="card" style="margin-bottom:14px"><h3>Scoreboard</h3><table class="score"><tr><th>#</th><th>Topic</th><th>Your answer</th><th>Correct</th><th>Verdict</th></tr>
@@ -542,7 +550,7 @@ def ar_test_view():
 <tr><td class="m">Q24</td><td>RBI MPC mandate</td><td>C</td><td>C</td><td class="chk">✓ +2.0</td></tr></table></section>
 <button class="opt wrong"><span class="k">Q11</span><span><b>GST Council weighted voting - Union 1/3, States 2/3, decision needs 3/4 majority.</b><br><span style="color:var(--muted-foreground)">You picked B. Correct: C. Added to error log for tomorrow's replay.</span></span></button>
 <div class="btnrow"><button class="btn primary">Back to practice</button><button class="btn outline">Replay mistakes (4)</button><button class="btn ghost">Share scoreboard</button></div></main>"""
-    page("arena-test-view.html", "Test view (/test/view) - Arena", "scope-ar", b, ("/test/view", "B Arena"))
+    page("arena-test-view.html", "Test view (/test/view) - Arena", "scope-ar", b, ("/test/view", "Arena accent"))
 
 def ar_ai_test():
     b = topbar("practice") + f"""<main class="shell"><div class="pagehead"><p class="kicker">AI test generator</p><h1 style="font-size:34px">A fresh set, in your weak spots.</h1>
@@ -555,7 +563,7 @@ def ar_ai_test():
 <div class="btnrow"><button class="btn primary">Generate test</button><button class="btn outline">Surprise me</button></div></section>
 <aside class="rail"><section class="panel"><h4>Generated preview</h4><p class="panelnote">25 questions · 18 minutes · 4 from your error log · answers hidden until submitted.</p>
 <div class="alert ok" style="padding:10px 13px;border-radius:var(--r-md);border:1px solid;font-size:13px;font-weight:600;color:var(--ok-fg);background:var(--ok-bg);border-color:var(--ok-bd)">✓ Paper ready - Q1: Article 368 exceptions.</div></section></aside></div></main>"""
-    page("arena-ai-test.html", "AI Test (/aiTest) - Arena", "scope-ar", b, ("/aiTest", "B Arena"))
+    page("arena-ai-test.html", "AI Test (/aiTest) - Arena", "scope-ar", b, ("/aiTest", "Arena accent"))
 
 def ar_ai_test_view():
     b = topbar("practice") + f"""<main class="shell"><div class="pagehead"><p class="kicker">AI test viewer · Generated paper</p><h1 style="font-size:34px">Polity set - read-only review.</h1>
@@ -568,7 +576,7 @@ def ar_ai_test_view():
 <button class="opt right"><span class="k">Q1</span><span><b>Not deemed amendments under Article 368?</b><br><span style="color:var(--muted-foreground)">Your pick A · Correct A ✓ +2.0 - error-log topic cleared.</span></span></button>
 <button class="opt wrong"><span class="k">Q7</span><span><b>GST Council decision majority?</b><br><span style="color:var(--muted-foreground)">Your pick B · Correct C ✕ -1.0 - stays in error log.</span></span></button>
 <div class="btnrow"><button class="btn primary">Generate a new set</button><button class="btn outline">Back to all tests</button></div></main>"""
-    page("arena-ai-test-view.html", "AI Test view (/aiTest/view) - Arena", "scope-ar", b, ("/aiTest/view", "B Arena"))
+    page("arena-ai-test-view.html", "AI Test view (/aiTest/view) - Arena", "scope-ar", b, ("/aiTest/view", "Arena accent"))
 
 def ar_all_tests():
     b = topbar("practice") + f"""<main class="shell"><div class="pagehead"><p class="kicker">All tests</p><h1 style="font-size:34px">Every set you have taken - and the next ones.</h1>
@@ -579,19 +587,19 @@ def ar_all_tests():
 <div class="rowline" style="border:0"><span><span class="t">Saturday Grand Mock - GS-I + II</span><br><span class="s">100 Qs · 120 min · rank Sunday</span></span><span class="end"><span class="metrics"><span>Sat 10:00 AM</span></span><button class="btn primary">Register</button></span></div>
 <div class="rowline" style="border:0"><span><span class="t">AI set - Amendment procedure</span><br><span class="s">25 Qs · from error log · 72%</span></span><span class="end"><span class="metrics"><span>72%</span></span><button class="btn outline">View</button></span></div>
 <div class="rowline" style="border:0"><span><span class="t">Economy rapid-fire</span><br><span class="s">15 Qs · 10 min · RBI data</span></span><span class="end"><button class="btn outline">Start</button></span></div></section></main>"""
-    page("arena-all-tests.html", "All Tests (/allTests) - Arena", "scope-ar", b, ("/allTests", "B Arena"))
+    page("arena-all-tests.html", "All Tests (/allTests) - Arena", "scope-ar", b, ("/allTests", "Arena accent"))
 
 # ---------- Shared chrome (both scopes) ----------
 def chrome(scope_class, which):
-    label = "A Editorial" if which == "ed" else "B Arena"
+    label = "Editorial (reading)" if which == "ed" else "Arena accent (practice)"
     body = topbar("questions") + f"""<main class="shell"><div class="pagehead"><p class="kicker">Shared chrome · {label}</p>
-<h1 style="font-size:32px">Navbar, sidebar, cards &amp; primitives - {label} skin.</h1>
-<p class="lede">Identical structure and geometry in both scopes (softened treatment): the boundary changes accent, display font and mono - not layout, spacing or component shape. Volt/marigold stays achievement-only.</p></div>
+<h1 style="font-size:32px">Navbar, sidebar, cards &amp; primitives - {label}.</h1>
+<p class="lede">One shared foundation in both scopes (revised Mix): same neutrals/background, same topbar/sidebar tokens, same body and display fonts, same radii. On practice screens only the primary turns electric blue inside content (timers, scores, test actions); volt/marigold stays achievement-only.</p></div>
 <div class="withside" style="padding:0;max-width:none">{sidebar("home")}<div>
 <section class="card" style="margin-bottom:14px"><h3>QuestionCard / TestCard</h3>{QC1}</section>
 <section class="card" style="margin-bottom:14px"><h3>UI primitives</h3>
 <div class="btnrow"><button class="btn primary">Ask a question</button><button class="btn outline">Save draft</button><button class="btn ghost">Cancel</button><button class="btn volt">✓ 87% · 12-day streak</button><button class="btn danger">Delete</button></div>
-<div class="tags"><span class="tagchip">#gs2</span><span class="tagchip">#prelims</span><span class="subj">Polity</span><span class="flag2">Trending</span></div>
+<div class="tags"><span class="tagchip">#gs2</span><span class="tagchip">#prelims</span><span class="subj">Polity</span><span class="tagchip">Trending</span></div>
 <label class="field"><span>Search / input</span><input value="Article 368 vs ordinary law?"></label>
 <div class="alerts"><p class="alert ok">✓ Answer posted. Priya earned 40 reputation.</p><p class="alert err">✕ Title needs at least 15 characters.</p></div>
 <div class="rowline" style="border:0"><span class="t">Notifications on</span><span class="end"><span class="switch"></span></span></div>
@@ -606,41 +614,41 @@ def chrome(scope_class, which):
 def transition():
     mini_ed1 = """<p class="mini-k" style="color:var(--flag)">Home · Editorial</p>
 <p class="mini-t" style="font-family:var(--font-display);font-weight:650">The morning paper for your Prelims.</p>
-<p class="mini-p">Parchment, forest, Fraunces. Latest questions + accepted answers.</p>
+<p class="mini-p">Parchment, forest accent, Fraunces. Latest questions + accepted answers.</p>
 <span class="metrics"><span>▲ 48</span><span>▣ 12 answers</span></span>"""
-    mini_ar1 = """<p class="mini-k" style="color:var(--primary)">Practice · Arena</p>
-<p class="mini-t" style="font-family:var(--font-display);font-weight:700">12 questions. 9 minutes.</p>
-<p class="mini-p">Cool paper, electric blue, Space Grotesk + JetBrains Mono timer.</p>
+    mini_ar1 = """<p class="mini-k" style="color:var(--primary)">Practice · Arena accent</p>
+<p class="mini-t" style="font-family:var(--font-display);font-weight:650">12 questions. 9 minutes.</p>
+<p class="mini-p">Same parchment paper and fonts. Blue only: timer, score, test action.</p>
 <div class="bar blue"><i style="width:72%"></i></div><p class="panelsub">72% OF TARGET · 6 LEFT</p>"""
-    mini_ar2 = """<p class="mini-k" style="color:var(--flag)">Result · Arena</p>
-<p class="mini-t" style="font-family:var(--font-display);font-weight:700;font-size:22px">87% <span style="color:var(--flag)">✓</span></p>
+    mini_ar2 = """<p class="mini-k" style="color:var(--flag)">Result · Arena accent</p>
+<p class="mini-t" style="font-family:var(--font-display);font-weight:650;font-size:22px">87% <span style="color:var(--flag)">✓</span></p>
 <p class="mini-p">Volt appears only here - achievement: score, streak, rank.</p>
 <span class="flag2">12-day streak ✓</span>"""
     mini_ed2 = """<p class="mini-k" style="color:var(--flag)">Home again · Editorial</p>
 <p class="mini-t" style="font-family:var(--font-display);font-weight:650">Back to the paper.</p>
-<p class="mini-p">Same topbar, same mark, same avatar. Only the reading accent returns.</p>
+<p class="mini-p">Same topbar, same mark, same avatar, same page. Blue accent simply switches off.</p>
 <span class="metrics"><span>Saved (37)</span><span>Streak 12d</span></span>"""
     def frame(inner, fh):
         return f'<div class="frame"><div class="fh">{fh}</div><div class="fb">{inner}</div></div>'
     body = f"""<div style="max-width:1240px;margin:0 auto;padding:26px 24px 10px">
-<p class="kicker" style="color:var(--primary)">Mix boundary · softened treatment</p>
-<h1 style="font-family:var(--font-display);font-size:38px;margin:0 0 10px;letter-spacing:-.02em">One app, two rooms - same doorway.</h1>
-<p style="color:var(--muted-foreground);font-size:16px;line-height:1.6;max-width:78ch;margin:0 0 6px">The softened treatment: topbar, sidebar, mark, avatar and button geometry are <b style="color:var(--foreground)">identical</b> in both scopes. Crossing into practice swaps only the accent (forest → electric), display font (Fraunces → Space Grotesk) and mono (IBM Plex → JetBrains) inside the content - surfaces keep the same card/border rhythm, so the chrome never recolours jarringly. Volt lime stays achievement-only (result screen).</p></div>
+<p class="kicker" style="color:var(--primary)">Mix boundary · shared foundation (revised)</p>
+<h1 style="font-family:var(--font-display);font-size:38px;margin:0 0 10px;letter-spacing:-.02em">One app, one page - blue only while you practice.</h1>
+<p style="color:var(--muted-foreground);font-size:16px;line-height:1.6;max-width:78ch;margin:0 0 6px">Revised after rejection of the full two-palette, two-font Mix: the signed-in flow Home → Test → Result → Home keeps <b style="color:var(--foreground)">one shared foundation</b> - same parchment neutrals/background, same topbar/sidebar chrome tokens, same body font (Instrument Sans), same display font (Fraunces) and same radii everywhere. Editorial is the default look; Arena is now only an accent inside practice content - electric blue for the timer, score and test actions, JetBrains Mono for timer numerals, volt lime only for streaks and achievement on the result screen.</p></div>
 <div class="frames" style="max-width:1240px;margin:14px auto 0;padding:0 24px">
 <div class="scope-ed scopewrap">{frame(mini_ed1, "1 · / Home — Editorial")}</div><div class="arrow">→</div>
-<div class="scope-ar scopewrap">{frame(mini_ar1, "2 · /practice — Arena")}</div><div class="arrow">→</div>
-<div class="scope-ar scopewrap">{frame(mini_ar2, "3 · Result — Arena")}</div><div class="arrow">→</div>
+<div class="scope-ar scopewrap">{frame(mini_ar1, "2 · /test — Arena accent")}</div><div class="arrow">→</div>
+<div class="scope-ar scopewrap">{frame(mini_ar2, "3 · Result — Arena accent")}</div><div class="arrow">→</div>
 <div class="scope-ed scopewrap">{frame(mini_ed2, "4 · / Home — Editorial")}</div></div>
 <div style="max-width:1240px;margin:0 auto;padding:16px 24px 30px"><div class="grid3">
-<div class="card"><p class="kicker">Stays the same</p><p class="excerpt" style="margin:0">Topbar + sidebar layout, mark, avatar, card radius rhythm, button sizes, focus rings.</p></div>
-<div class="card"><p class="kicker">Swaps at the boundary</p><p class="excerpt" style="margin:0">Primary accent, display font, mono numerals, active-nav tint - inside practice content only.</p></div>
+<div class="card"><p class="kicker">Stays the same</p><p class="excerpt" style="margin:0">Background and neutrals, topbar + sidebar, mark, avatar, fonts (body + display), radii, button sizes.</p></div>
+<div class="card"><p class="kicker">Accent only, in practice content</p><p class="excerpt" style="margin:0">Primary turns electric blue for timers, scores and test actions; timer numerals in JetBrains Mono. Chrome tokens never change.</p></div>
 <div class="card"><p class="kicker">Never crosses</p><p class="excerpt" style="margin:0">Volt lime: result scores, streaks, correct ticks, rank badges. Never a button, never chrome.</p></div></div></div>"""
     html = f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Transition - Mix boundary - UPSC Overflow</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>{FONTS}<style>{CSS}</style></head>
 <body><div class="scope-ed" style="background:var(--background)">{body}
-<div class="scopefoot"><span>Home → Practice → Result → Home</span><span>Softened treatment · light/dark via toggle</span></div></div>{THEME_JS}</body></html>"""
+<div class="scopefoot"><span>Home → Test → Result → Home (signed-in flow)</span><span>Shared foundation · Arena accent only · light/dark via toggle</span></div></div>{THEME_JS}</body></html>"""
     (OUT / "transition.html").write_text(html, encoding="utf-8")
     print("wrote transition.html")
 
@@ -650,9 +658,9 @@ def index():
                     f'<span class="end"><span class="mono" style="font-size:11px">{sc}</span><a class="btn outline" href="{f}">Open preview</a></span></div>'
                     for s, r, sc, f in rows)
     body = topbar("") + f"""<main class="shell"><div class="pagehead"><p class="kicker">Mix design system · all screens</p>
-<h1 style="font-size:36px">Every UPSC Overflow screen, both rooms.</h1>
-<p class="lede">17 reading screens in A Editorial, 6 practice screens in B Arena, shared chrome in both, and the boundary between them. Each page has its own Light/Dark toggle (or add ?theme=dark). Screenshots live in ../screenshots/.</p>
-<div class="btnrow"><a class="btn primary" href="transition.html">Boundary walkthrough →</a><a class="btn outline" href="shared-chrome-ed.html">Shared chrome (Editorial)</a><a class="btn outline" href="shared-chrome-ar.html">Shared chrome (Arena)</a></div></div>
+<h1 style="font-size:36px">Every UPSC Overflow screen, one foundation.</h1>
+<p class="lede">17 reading screens in Editorial (the default look), 6 practice screens with the Arena accent only (blue timer/score/test actions on the same foundation), shared chrome in both, and the signed-in flow Home → Test → Result → Home. Each page has its own Light/Dark toggle (or add ?theme=dark). Screenshots live in ../screenshots/.</p>
+<div class="btnrow"><a class="btn primary" href="transition.html">Signed-in flow walkthrough →</a><a class="btn outline" href="shared-chrome-ed.html">Shared chrome (reading)</a><a class="btn outline" href="shared-chrome-ar.html">Shared chrome (practice accent)</a></div></div>
 <section class="card" style="padding:6px 18px">{links}</section></main>"""
     page("index.html", "All screens index - Mix - UPSC Overflow", "scope-ed", body, ("design-system/screens/preview/", "Mix"))
 
@@ -674,12 +682,12 @@ SCREENS = [
     ("Profile", "/profile/[profileId]", "A Editorial", "editorial-profile.html"),
     ("Settings", "/settings", "A Editorial", "editorial-settings.html"),
     ("Dashboard", "/dashboard", "A Editorial", "editorial-dashboard.html"),
-    ("Practice", "/practice", "B Arena", "arena-practice.html"),
-    ("Test runner", "/test", "B Arena", "arena-test.html"),
-    ("Test view / result", "/test/view", "B Arena", "arena-test-view.html"),
-    ("AI Test generator", "/aiTest", "B Arena", "arena-ai-test.html"),
-    ("AI Test view", "/aiTest/view", "B Arena", "arena-ai-test-view.html"),
-    ("All Tests", "/allTests", "B Arena", "arena-all-tests.html"),
+    ("Practice", "/practice", "Arena accent", "arena-practice.html"),
+    ("Test runner", "/test", "Arena accent", "arena-test.html"),
+    ("Test view / result", "/test/view", "Arena accent", "arena-test-view.html"),
+    ("AI Test generator", "/aiTest", "Arena accent", "arena-ai-test.html"),
+    ("AI Test view", "/aiTest/view", "Arena accent", "arena-ai-test-view.html"),
+    ("All Tests", "/allTests", "Arena accent", "arena-all-tests.html"),
 ]
 
 if __name__ == "__main__":
