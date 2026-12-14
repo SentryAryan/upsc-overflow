@@ -9,7 +9,7 @@ import { Doc } from "@/convex/_generated/dataModel";
 import { format } from "date-fns";
 import { Book, Bot, Brain, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ComponentType, type SVGProps } from "react";
+import { type ComponentType, type SVGProps } from "react";
 
 type Test = Doc<"tests">;
 
@@ -19,9 +19,6 @@ interface TestCardProps {
 
 const TestCard = ({ test }: TestCardProps) => {
   const router = useRouter();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
 
   const createdAt = test._creationTime
     ? format(new Date(test._creationTime), "MMM dd, yyyy 'at' hh:mm a")
@@ -34,37 +31,6 @@ const TestCard = ({ test }: TestCardProps) => {
   const aiModelName =
     models.find((model) => model.value === test.ai_model)?.name ||
     "AI Generated";
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-
-    const rotateX = (mouseY / rect.height) * -10;
-    const rotateY = (mouseX / rect.width) * 10;
-
-    setMousePosition({ x: rotateY, y: rotateX });
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setMousePosition({ x: 0, y: 0 });
-  };
-
-  const cardStyle = {
-    transform: isHovered
-      ? `perspective(1000px) rotateX(${mousePosition.y}deg) rotateY(${mousePosition.x}deg) translateZ(10px)`
-      : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)",
-    transition: isHovered ? "none" : "transform 0.3s ease-out",
-  };
 
   const metricsInfo = [
     {
@@ -97,12 +63,7 @@ const TestCard = ({ test }: TestCardProps) => {
 
   return (
     <div
-      className="bg-background rounded-lg card-shadow transition-all duration-300 p-6 border-mode w-full h-full flex flex-col cursor-pointer group relative before:absolute before:bg-accent before:inset-0 before:w-full before:translate-x-[-100%] before:transition-transform overflow-hidden before:duration-300 before:ease-in-out before:rounded-lg hover:before:translate-x-[0%] animate-slide-up before:shadow-mode-hover"
-      ref={cardRef}
-      style={cardStyle}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className="bg-card text-card-foreground rounded-lg border border-border shadow-[var(--shadow-mode)] transition-colors duration-200 p-6 w-full h-full flex flex-col cursor-pointer group animate-slide-up hover:border-ring/60"
       onClick={() => router.push(`/test/view?testId=${test._id}`)}
     >
       {/* Card Title and AI Model */}
@@ -216,7 +177,7 @@ const TestCard = ({ test }: TestCardProps) => {
           {metricsInfo.map((metric) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center group-hover:filter-shadow hover:shadow-none font-[900] hover:scale-90 transition-all duration-300`}
+              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
             >
               <metric.icon className="h-4 w-4 mr-1.5 font-[900]" />
               {metric.value}

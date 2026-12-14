@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+
 
 interface MetricsInfo {
   icon: LucideIcon;
@@ -81,9 +81,6 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
   const createdAt = question.createdAt
     ? format(new Date(question.createdAt), "MMM dd, yyyy 'at' hh:mm a")
     : "N/A";
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const askerName =
     `${question.user?.firstName || ""} ${
       question.user?.lastName || ""
@@ -135,60 +132,22 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
     },
   ];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    // Calculate mouse position relative to card center
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-
-    // Convert to percentage of card dimensions for smoother effect
-    const rotateX = (mouseY / rect.height) * -10; // Vertical tilt (inverted)
-    const rotateY = (mouseX / rect.width) * 10; // Horizontal tilt
-
-    setMousePosition({ x: rotateY, y: rotateX });
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setMousePosition({ x: 0, y: 0 }); // Reset to center
-  };
-
-  const cardStyle = {
-    transform: isHovered
-      ? `perspective(1000px) rotateX(${mousePosition.y}deg) rotateY(${mousePosition.x}deg) translateZ(10px)`
-      : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)",
-    transition: isHovered ? "none" : "transform 0.3s ease-out",
-  };
 
   return (
     <div
       // Card Filter on hover using translate-x(faster due to no re-painting)
-      className="bg-background rounded-lg card-shadow transition-all duration-300 p-6 border-mode w-full h-full flex flex-col cursor-pointer group relative before:absolute before:bg-accent before:inset-0 before:translate-x-[-100%] before:transition-transform overflow-hidden before:duration-300 before:ease-in-out before:rounded-lg hover:before:translate-x-0 animate-slide-up before:shadow-mode-hover"
+      className="bg-card text-card-foreground rounded-lg border border-border shadow-[var(--shadow-mode)] transition-colors duration-200 p-6 w-full h-full flex flex-col cursor-pointer group animate-slide-up hover:border-ring/60"
       // Card Filter on hover using position(slower due to re-painting)
       // className="bg-background rounded-lg card-shadow transition-all duration-300 p-6 border-mode border-3 w-full h-full flex flex-col cursor-pointer group relative before:absolute before:bg-accent before:rounded-lg overflow-hidden animate-slide-up before:shadow-mode-hover before:transition-[right] before:duration-300 before:ease-in-out before:inset-0 before:right-full hover:before:right-0"
 
       // Card Filter on hover using width(slower due to re-painting)
       // className="bg-background rounded-lg card-shadow transition-all duration-300 p-6 border-mode w-full h-full flex flex-col cursor-pointer group relative before:absolute before:bg-accent before:rounded-lg overflow-hidden animate-slide-up before:shadow-mode-hover before:transition-[width] before:duration-300 before:ease-in-out before:inset-0 before:w-0 before:h-full hover:before:w-full"
 
-      ref={cardRef}
-      style={cardStyle}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
       onClick={() => router.push(`/question/${question._id}`)}
     >
       {/* Card Title and Subject */}
       <div className="flex items-start justify-between mb-3 relative">
-        <h1 className="text-xl font-semibold text-card-foreground mb-2 flex-1 group-hover:text-primary">
+        <h1 className="font-display text-xl font-semibold text-card-foreground mb-2 flex-1 group-hover:text-primary group-hover:underline underline-offset-4 decoration-1">
           {question.title}
         </h1>
 
@@ -196,7 +155,7 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger
-                className="ml-2 text-sm px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border"
+                className="kicker ml-2 px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-colors border border-primary/30"
                 onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/subjects?subject=${question.subject}`);
@@ -298,7 +257,7 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
           {metricsInfo.map((metric: MetricsInfo) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center group-hover:filter-shadow hover:shadow-none font-[900] hover:scale-90 transition-all duration-300`}
+              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
             >
               <metric.icon className="h-4 w-4 mr-1.5 font-[900]" />
               {metric.value}

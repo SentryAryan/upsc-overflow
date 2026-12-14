@@ -9,9 +9,13 @@ import { ConvexClientProvider } from "./ConvexClientProvider";
 import { Spotlight as SpotlightNew } from "../ui/spotlight-new";
 import { Spotlight } from "../ui/spotlight";
 import { VisualSpotlightShowcase } from "@/components/ui/hero-spotlight";
+import { usePathname } from "next/navigation";
+import { designForPathname } from "@/lib/design-scope";
 
 export function ThemeWrapper({ children }: { children: React.ReactNode }) {
   const isDarkMode = useSelector((state: RootState) => state.theme.isDarkMode);
+  const pathname = usePathname();
+  const design = designForPathname(pathname);
 
   return (
     <ClerkProvider
@@ -21,6 +25,7 @@ export function ThemeWrapper({ children }: { children: React.ReactNode }) {
     >
       <ConvexClientProvider>
         <div
+          data-design={design}
           className={`w-full text-foreground transition-all duration-300 ease-in-out ${
             isDarkMode ? "dark" : ""
           } overflow-x-hidden`}
