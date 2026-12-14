@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System B · Exam Arena — UPSC Overflow preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --background:#F4F6FB; --foreground:#0B1220; --card:#FFFFFF; --primary:#2743D6; --primary-foreground:#FFFFFF;
+  --secondary:#0B1220; --muted:#E6EAF3; --muted-foreground:#5A6577; --accent:#E3E9FF; --accent-foreground:#2743D6;
+  --border:#D9DEEB; --ring:#2743D6; --volt:#AACC00; --volt-ink:#334D00; --flag:#4D7C0F;
+  --bar-bg:#F4F6FBF2; --mark-bg:#0B1220; --mark-fg:#C6F135; --alt-av:#E3E9FF; --alt-av-fg:#2743D6;
+  --ans-bg:#F7FAE8; --ok-bg:#EEF7DC; --ok-fg:#3F6212; --ok-bd:#CBE8A0; --warn-bg:#FEF3C7; --warn-fg:#92400E; --warn-bd:#FDE68A;
+  --err-bg:#FEE2E2; --err-fg:#991B1B; --err-bd:#FECACA;
+  --pick-bg:#0B1220; --pick-fg:#EDF1F8; --pick-accent:#C6F135; --pick-muted:#93A1BB; --pick-bd:#22304D;
+  --font-display:"Space Grotesk",sans-serif; --font-sans:"Outfit",system-ui,sans-serif; --font-mono:"JetBrains Mono",monospace;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-btn:999px;
+}
+.dark{
+  --background:#080D18; --foreground:#EDF1F8; --card:#0E1626; --primary:#7D9BFF; --primary-foreground:#080D18;
+  --secondary:#EDF1F8; --muted:#16223C; --muted-foreground:#93A1BB; --accent:#1B2B52; --accent-foreground:#AEBFFF;
+  --border:#22304D; --ring:#7D9BFF; --volt:#C6F135; --volt-ink:#0B1220; --flag:#C6F135;
+  --bar-bg:#080D18F2; --mark-bg:#C6F135; --mark-fg:#0B1220; --alt-av:#1B2B52; --alt-av-fg:#AEBFFF;
+  --ans-bg:#141D12; --ok-bg:#1A2B0E; --ok-fg:#C6F135; --ok-bd:#3A521F; --warn-bg:#2E2308; --warn-fg:#FBBF24; --warn-bd:#57431F;
+  --err-bg:#33141A; --err-fg:#FDA4AF; --err-bd:#5C2434;
+  --pick-bg:#0E1626; --pick-fg:#EDF1F8; --pick-accent:#C6F135; --pick-muted:#93A1BB; --pick-bd:#22304D;
+}
+.mark{border-radius:9px;}
+.topbar{border-bottom-width:1px;}
+.btn.primary{font-weight:700;}
+.bignum{font-variant-numeric:tabular-nums;}
+
+.bignum{font-family:var(--font-display);font-size:52px;font-weight:700;letter-spacing:-.03em;line-height:1;}
+
+        .masthead h1{font-weight:700;text-transform:none;}
+        .qcard h3{font-weight:600;}
+        .metrics span{font-variant-numeric:tabular-nums;}
+      
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin:0; background: var(--background); color: var(--foreground); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.topbar { position: sticky; top:0; z-index:10; display:flex; align-items:center; gap:28px; padding: 12px 28px; background: var(--bar-bg); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
+.brand { display:flex; align-items:center; gap:10px; font-family: var(--font-display); font-weight:700; font-size:20px; letter-spacing:-.01em; }
+.brand em { font-style: normal; color: var(--primary); }
+.mark { width:34px; height:34px; display:grid; place-items:center; background: var(--mark-bg); color: var(--mark-fg); font-family: var(--font-display); font-weight:700; font-size:19px; flex:none; }
+.nav { display:flex; gap:4px; margin-right:auto; }
+.nav a { padding:8px 12px; font-size:14.5px; font-weight:500; color: var(--muted-foreground); border-radius: var(--r-sm); }
+.nav a:hover { color: var(--foreground); background: var(--muted); }
+.nav a.on { color: var(--primary); background: var(--accent); font-weight:600; }
+.topactions { display:flex; align-items:center; gap:10px; }
+.avatar { width:36px; height:36px; border-radius:999px; display:grid; place-items:center; background: var(--primary); color: var(--primary-foreground); font-size:12.5px; font-weight:700; flex:none; }
+.avatar.sm { width:28px; height:28px; font-size:10.5px; }
+.avatar.alt { background: var(--alt-av); color: var(--alt-av-fg); }
+.avatar.alt2 { background: var(--accent); color: var(--accent-foreground); border:1px solid var(--border); }
+.btn { font-family: var(--font-sans); font-size:14.5px; font-weight:600; padding: 9px 16px; border-radius: var(--r-btn); border:1px solid transparent; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:6px; }
+.btn.primary { background: var(--primary); color: var(--primary-foreground); }
+.btn.primary:hover { opacity:.9; }
+.btn.outline { background: transparent; color: var(--foreground); border-color: var(--border); }
+.btn.outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn.ghost { background: transparent; color: var(--muted-foreground); }
+.btn.ghost:hover { color: var(--foreground); background: var(--muted); }
+.btn.volt { background: var(--volt); color: var(--volt-ink); font-family: var(--font-mono); font-size:13px; }
+.shell { max-width: 1180px; margin: 0 auto; padding: 8px 28px 64px; }
+.masthead { padding: 36px 0 26px; border-bottom: 1px solid var(--border); }
+.kicker { font-family: var(--font-mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color: var(--primary); font-weight:600; margin:0 0 10px; }
+.masthead h1 { font-family: var(--font-display); font-size: clamp(34px, 5vw, 56px); line-height:1.04; letter-spacing:-.02em; margin:0 0 12px; max-width: 16ch; }
+.lede { font-size:18px; line-height:1.55; color: var(--muted-foreground); max-width: 62ch; margin:0 0 22px; }
+.searchrow { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+.searchbox { display:flex; align-items:center; gap:10px; flex:1 1 380px; max-width:560px; background: var(--card); border:1px solid var(--border); border-radius: var(--r-btn); padding: 0 14px; height:46px; }
+.searchbox span { color: var(--muted-foreground); font-size:18px; }
+.searchbox input { flex:1; border:0; outline:0; background:transparent; color:var(--foreground); font: inherit; font-size:15px; }
+.chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; }
+.chip { font: inherit; font-size:13.5px; font-weight:550; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background: var(--card); color: var(--muted-foreground); cursor:pointer; }
+.chip:hover { color: var(--foreground); border-color: var(--primary); }
+.chip.on { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+.layout { display:grid; grid-template-columns: minmax(0,1fr) 300px; gap:28px; padding-top:26px; align-items:start; }
+.feedhead { display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; }
+.feedhead h2 { font-family: var(--font-display); font-size:24px; margin:0; letter-spacing:-.01em; }
+.sort { font-size:13.5px; color: var(--muted-foreground); }
+.qcard { background: var(--card); border:1px solid var(--border); border-radius: var(--r-lg); padding: 20px 22px; margin-bottom:16px; }
+.qcard:hover { border-color: var(--primary); }
+.qcard.hot { border-left: 3px solid var(--primary); }
+.qmeta { display:flex; align-items:center; gap:12px; margin-bottom:8px; flex-wrap:wrap; }
+.subj { font-family: var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:700; color: var(--primary); background: var(--accent); padding:4px 9px; border-radius: var(--r-sm); }
+.flag { font-family: var(--font-mono); font-size:11.5px; color: var(--flag); font-weight:700; }
+.flag2 { font-family: var(--font-mono); font-size:11.5px; color: var(--volt-ink); background: var(--volt); padding:3px 8px; border-radius: var(--r-sm); font-weight:700; }
+.time { margin-left:auto; font-family: var(--font-mono); font-size:12px; color: var(--muted-foreground); }
+.qcard h3 { font-family: var(--font-display); font-size:21px; line-height:1.3; margin:0 0 8px; letter-spacing:-.01em; }
+.qcard:hover h3 { color: var(--primary); }
+.excerpt { color: var(--muted-foreground); font-size:15px; line-height:1.6; margin:0 0 12px; }
+.tags { display:flex; gap:7px; flex-wrap:wrap; margin-bottom:14px; }
+.tags span { font-family: var(--font-mono); font-size:12px; padding:5px 10px; border-radius: var(--r-sm); background: var(--muted); color: var(--muted-foreground); border:1px solid var(--border); }
+.qfoot { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding-top:14px; border-top:1px solid var(--border); }
+.byline { display:flex; align-items:center; gap:8px; font-size:13.5px; color: var(--muted-foreground); }
+.byline b { color: var(--foreground); font-weight:650; }
+.metrics { display:flex; gap:8px; }
+.metrics span { font-family: var(--font-mono); font-size:12.5px; font-weight:600; padding:6px 10px; border-radius: 999px; background: var(--muted); border:1px solid var(--border); color: var(--foreground); }
+.rail { display:flex; flex-direction:column; gap:16px; position: sticky; top: 76px; }
+.panel { background: var(--card); border:1px solid var(--border); border-radius: var(--r-lg); padding:20px; }
+.panel h4 { font-family: var(--font-display); font-size:16.5px; margin:0 0 12px; }
+.panelnote { color: var(--muted-foreground); font-size:14px; line-height:1.55; margin:6px 0 12px; }
+.panelsub { font-family: var(--font-mono); font-size:12px; color: var(--muted-foreground); margin:8px 0 0; }
+.bar { height:8px; border-radius:999px; background: var(--muted); overflow:hidden; }
+.bar i { display:block; height:100%; background: var(--volt); border-radius:999px; }
+.subjlist, .users { list-style:none; margin:0; padding:0; }
+.subjlist li, .users li { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); font-size:14.5px; }
+.subjlist li:last-child, .users li:last-child { border-bottom:0; }
+.subjlist b, .users .score { margin-left:auto; font-family: var(--font-mono); font-size:13px; }
+.users .uname { font-weight:600; }
+.detail { margin-top:34px; background: var(--card); border:1px solid var(--border); border-radius: var(--r-lg); padding: 26px 28px; }
+.detail h2 { font-family: var(--font-display); font-size: clamp(22px,3vw,30px); line-height:1.25; margin:0 0 18px; max-width: 34ch; }
+.answer.accepted { border-left: 3px solid var(--volt); background: var(--ans-bg); border-radius: 0 var(--r-md) var(--r-md) 0; padding: 16px 18px; }
+.anshead { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:14px; flex-wrap:wrap; }
+.anshead .mono { font-family: var(--font-mono); font-size:12.5px; color: var(--muted-foreground); }
+.acceptedlabel { margin-left:auto; font-family: var(--font-mono); font-size:12px; font-weight:700; color: var(--flag); border:1px solid var(--flag); padding:4px 10px; border-radius:999px; }
+.answer p { font-size:16px; line-height:1.72; margin:0 0 10px; max-width: 72ch; }
+.ansnote { color: var(--muted-foreground); font-style: italic; }
+.specimen { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:28px; align-items:start; }
+.specimen .col { background: var(--card); border:1px solid var(--border); border-radius: var(--r-lg); padding:22px; }
+.btnrow { display:flex; gap:9px; flex-wrap:wrap; margin-bottom:18px; }
+.field { display:block; margin-bottom:14px; font-size:13.5px; font-weight:600; }
+.field small { color: var(--muted-foreground); font-weight:400; }
+.field input, .field select { width:100%; margin-top:6px; height:42px; padding:0 12px; border-radius: var(--r-md); border:1px solid var(--border); background: var(--background); color: var(--foreground); font: inherit; font-size:14.5px; }
+.field input:focus, .field select:focus, .searchbox:focus-within { outline:2px solid var(--ring); outline-offset:1px; }
+.alerts p { font-size:13.5px; font-weight:600; padding:10px 13px; border-radius: var(--r-md); margin:0 0 8px; border:1px solid; }
+.alert.ok { color: var(--ok-fg); background: var(--ok-bg); border-color: var(--ok-bd); }
+.alert.warn { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-bd); }
+.alert.err { color: var(--err-fg); background: var(--err-bg); border-color: var(--err-bd); }
+.swatches { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+.swatch { border:1px solid var(--border); border-radius: var(--r-md); overflow:hidden; background: var(--background); }
+.swatch i { display:block; height:38px; }
+.swatch b { display:block; font-size:12.5px; padding:8px 10px 0; }
+.swatch span { display:block; font-family: var(--font-mono); font-size:11.5px; color: var(--muted-foreground); padding:0 10px 9px; }
+.spec-display { font-family: var(--font-display); font-size:32px; letter-spacing:-.02em; margin:4px 0 8px; }
+.spec-body { font-size:15.5px; line-height:1.65; color: var(--muted-foreground); margin:0 0 12px; }
+.spec-mono { font-family: var(--font-mono); font-size:13px; letter-spacing:.06em; margin:0; }
+.pickbox { margin-top:28px; display:flex; gap:24px; align-items:center; justify-content:space-between; flex-wrap:wrap; background: var(--pick-bg); color: var(--pick-fg); border-radius: var(--r-lg); padding:26px 28px; }
+.pickbox .kicker { color: var(--pick-accent); }
+.pickbox h3 { font-family: var(--font-display); font-size:26px; margin:0 0 8px; }
+.footnote { color: var(--pick-muted); font-size:14.5px; line-height:1.6; max-width:56ch; margin:0; }
+.footbtns { display:flex; gap:10px; flex-wrap:wrap; }
+.pickbox .btn.outline { color: var(--pick-fg); border-color: var(--pick-bd); }
+.tiny { height:1px; }
+@media (max-width: 900px){
+  .layout { grid-template-columns: 1fr; }
+  .rail { position: static; }
+  .specimen { grid-template-columns: 1fr; }
+  .nav { display:none; }
+}
+
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="mark U">U</span><span class="brandname">UPSC <em>Overflow</em></span></div>
+  <nav class="nav">
+    <a class="on" href="#">Questions</a><a href="#">Practice</a><a href="#">Subjects</a><a href="#">Community</a><a href="#">Chat</a>
+  </nav>
+  <div class="topactions">
+    <button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button>
+    <button class="btn primary ">Ask a question</button>
+    <span class="avatar">AS</span>
+  </div>
+</header>
+
+<main class="shell">
+  <section class="masthead">
+    <p class="kicker ">Tuesday · Prelims in 112 days · 4,218 questions asked</p>
+    <h1>Your next 112 days, on the clock.</h1>
+    <p class="lede">Ask, answer, and sprint through practice sets with scores, streaks, and ranks you can feel. Built for daily drills — stopwatch energy, zero clutter.</p>
+    <div class="searchrow">
+      <label class="searchbox"><span>⌕</span><input value="Article 370 vs 35A — what actually changed after 2019?" aria-label="Search questions"></label>
+      <button class="btn primary ">Search</button>
+      <button class="btn outline">Advanced filters</button>
+    </div>
+    <div class="chips">
+      <button class="chip on">All subjects</button><button class="chip">Polity</button><button class="chip">History</button>
+      <button class="chip">Geography</button><button class="chip">Economy</button><button class="chip">Environment</button><button class="chip">Mocks</button>
+    </div>
+  </section>
+
+  <div class="layout">
+    <section class="feed">
+      <div class="feedhead"><h2>Latest questions</h2><span class="sort">Sorted by <b>newest</b> ▾</span></div>
+
+      <article class="qcard hot">
+        <div class="qmeta"><span class="subj">Polity</span><span class="flag ">● Accepted answer</span><span class="time">2h ago</span></div>
+        <h3>How should I structure a mains answer on cooperative federalism with current examples?</h3>
+        <p class="excerpt">I keep writing generic GS-II points and scoring 6–7. Looking for a framework — introduction hook, body with constitutional provisions, and a conclusion that ties to a recent event like GST Council disputes…</p>
+        <div class="tags"><span>#gs2</span><span>#federalism</span><span>#answer-writing</span></div>
+        <div class="qfoot">
+          <span class="byline"><span class="avatar sm">PM</span><b>Priya Mehta</b><span class="dot">·</span><span>Jan 14, 2026</span></span>
+          <span class="metrics"><span>▲ 48</span><span>▣ 12 answers</span><span>◔ 31</span></span>
+        </div>
+      </article>
+
+      <article class="qcard">
+        <div class="qmeta"><span class="subj">Geography</span><span class="time">5h ago</span></div>
+        <h3>Western disturbances vs tropical cyclones — one diagram that finally makes both click?</h3>
+        <p class="excerpt">For the June attempt: formation, season, and rainfall pattern side by side. Particularly confused about the role of the subtropical jet in winter precipitation over north-west India…</p>
+        <div class="tags"><span>#physical-geography</span><span>#prelims</span><span>#diagrams</span></div>
+        <div class="qfoot">
+          <span class="byline"><span class="avatar sm alt">RK</span><b>Rohan Khanna</b><span class="dot">·</span><span>Jan 14, 2026</span></span>
+          <span class="metrics"><span>▲ 23</span><span>▣ 4 answers</span><span>◔ 9</span></span>
+        </div>
+      </article>
+
+      <article class="qcard">
+        <div class="qmeta"><span class="subj">Economy</span><span class="flag2">Trending</span><span class="time">8h ago</span></div>
+        <h3>Inflation targeting: is 4% still the right mandate when food inflation keeps breaching the band?</h3>
+        <p class="excerpt">RBI MPC kept rates unchanged citing food-led volatility. What do toppers argue in GS-III — framework credibility vs growth trade-off? Need data points, not opinions…</p>
+        <div class="tags"><span>#gs3</span><span>#rbi</span><span>#monetary-policy</span></div>
+        <div class="qfoot">
+          <span class="byline"><span class="avatar sm alt2">SN</span><b>Sana Naqvi</b><span class="dot">·</span><span>Jan 13, 2026</span></span>
+          <span class="metrics"><span>▲ 61</span><span>▣ 18 answers</span><span>◔ 44</span></span>
+        </div>
+      </article>
+    </section>
+
+    <aside class="rail">
+      <section class="panel ">
+        <p class="kicker ">Current streak</p>
+        <div class="bignum "><span class="bignum">12<span style="font-size:22px;color:var(--primary)">D</span></span> <span style="font-family:var(--font-mono);font-size:12px;color:var(--muted-foreground)">STREAK</span></div>
+        <p class="panelnote">72% of today's target done — 6 more questions to keep the streak alive.</p>
+        <div class="bar"><i style="width:68%"></i></div>
+        <p class="panelsub">NEXT MOCK · SAT 10:00 AM · GS-II</p>
+      </section>
+
+      <section class="panel">
+        <h4>Popular subjects</h4>
+        <ul class="subjlist">
+          <li><span>Indian Polity</span><b>1,204</b></li>
+          <li><span>Modern History</span><b>986</b></li>
+          <li><span>Geography</span><b>873</b></li>
+          <li><span>Economy</span><b>761</b></li>
+          <li><span>Environment</span><b>642</b></li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h4>Top contributors this week</h4>
+        <ul class="users">
+          <li><span class="avatar sm">PM</span><span class="uname">Priya Mehta</span><b class="score">2,418</b></li>
+          <li><span class="avatar sm alt">RK</span><span class="uname">Rohan Khanna</span><b class="score">1,930</b></li>
+          <li><span class="avatar sm alt2">SN</span><span class="uname">Sana Naqvi</span><b class="score">1,764</b></li>
+        </ul>
+      </section>
+    </aside>
+  </div>
+
+  <section class="detail">
+    <p class="kicker ">Question thread · Polity</p>
+    <h2>Distinguish between a constitutional amendment under Article 368 and an ordinary law — with exceptions.</h2>
+    <div class="answer accepted">
+      <div class="anshead"><span class="avatar sm">PM</span><b>Priya Mehta</b><span class="mono">· 212 votes</span><span class="acceptedlabel ">✓ Accepted</span></div>
+      <p><b>Ordinary law</b> is made under the relevant legislative entry (e.g., Article 246 read with the Seventh Schedule) and needs a simple majority. <b>Article 368</b> amendments change the Constitution itself, need the special majority in each House, and mostly escape Article 13 review (<i>Kesavananda Bharati</i>). Three recurring exceptions rank high in mains: <b>(1)</b> laws under Articles 2–4, 169, 239A… are <i>not</i> deemed amendments under 368; <b>(2)</b> state ratification is needed for the federal provisions listed in the proviso; <b>(3)</b> the basic-structure limit applies only to 368 amendments, not to ordinary laws tested under Part III directly.</p>
+      <p class="ansnote">Topper tip: close with Minerva Mills / I.R. Coelho as the “so what” — examiners reward the limit, not just the procedure.</p>
+    </div>
+  </section>
+
+  <section class="specimen">
+    <div class="col">
+      <p class="kicker ">Components</p>
+      <div class="btnrow">
+        <button class="btn primary ">Ask a question</button>
+        <button class="btn outline">Save draft</button>
+        <button class="btn ghost">Cancel</button>
+        <button class="btn volt">✓ 87% · 12-day streak</button>
+      </div>
+      <label class="field"><span>Title <small>(be specific — “How do I…” beats “Polity doubt”)</small></span>
+        <input value="Difference between Article 368 and ordinary law?"></label>
+      <label class="field"><span>Subject</span>
+        <select><option>Indian Polity</option><option>Modern History</option><option>Geography</option></select></label>
+      <div class="alerts">
+        <p class="alert ok">✓ Answer posted. Priya earned 40 reputation.</p>
+        <p class="alert warn">! You have 2 unsaved edits in this draft.</p>
+        <p class="alert err">✕ Title needs at least 15 characters.</p>
+      </div>
+    </div>
+    <div class="col">
+      <p class="kicker ">Colour tokens</p>
+      <div class="swatches" id="swatches"></div>
+      <p class="kicker " style="margin-top:18px">Type specimen</p>
+      <p class="spec-display">Newest first, always.</p>
+      <p class="spec-body">The quick brown fox jumps over the lazy dog — 0 1 2 3 4 5 6 7 8 9. Long answers should stay under 72 characters a line, with breathing room for Hindi-English mixed notes.</p>
+      <p class="spec-mono ">VOTES 48 · ANSWERS 12 · STREAK 12D · RANK #07</p>
+    </div>
+  </section>
+
+  <footer class="pickbox">
+    <div>
+      <p class="kicker ">Your move</p>
+      <h3>Pick the Arena if practice is the product.</h3>
+      <p class="footnote">Space Grotesk numerals, electric blue actions, volt reserved for achievement. Best for mocks, streaks, leaderboards, and daily targets.</p>
+    </div>
+    <div class="footbtns">
+      <a class="btn primary " href="#top">Pick B — Arena</a>
+      <a class="btn outline" href="preview-system-a.html">Compare the other system ↑</a>
+    </div>
+  </footer>
+  <p class="tiny" id="top" style="display:none"></p>
+</main>
+<script>
+  const SW = [
+  ["Paper (bg)", "#F4F6FB"], ["Card", "#FFFFFF"], ["Ink (text)", "#0B1220"],
+  ["Electric (primary)", "#2743D6"], ["Volt (achievement)", "#AACC00"], ["Muted text", "#5A6577"],
+  ["Border", "#D9DEEB"], ["Error", "#DC2626"]
+];
+  const box = document.getElementById('swatches');
+  SW.forEach(s => {
+    const d = document.createElement('div'); d.className = 'swatch';
+    d.innerHTML = '<i style="background:' + s[1] + '"></i><b>' + s[0] + '</b><span>' + s[1] + '</span>';
+    box.appendChild(d);
+  });
+  const root = document.documentElement;
+  const params = new URLSearchParams(location.search);
+  function setTheme(t){
+    if (t === 'dark') root.classList.add('dark'); else root.classList.remove('dark');
+    document.getElementById('themeLabel').textContent = t === 'dark' ? 'Light' : 'Dark';
+    try { localStorage.setItem('uo-theme', t); } catch(e){}
+  }
+  let start = params.get('theme') || (function(){ try { return localStorage.getItem('uo-theme'); } catch(e){ return null; } })();
+  if (!start) start = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  setTheme(start);
+  document.getElementById('themeBtn').addEventListener('click', () => setTheme(root.classList.contains('dark') ? 'light' : 'dark'));
+</script>
+
+</body>
+</html>

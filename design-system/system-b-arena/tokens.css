@@ -1,0 +1,88 @@
+/*
+  System B — Exam Arena ("The Sprint")
+  Drop-in replacement for the :root / .dark token blocks in app/globals.css.
+  Fonts (app/layout.tsx): Space_Grotesk (display), Outfit (body), JetBrains_Mono (data).
+  Pair with: --font-display: "Space Grotesk", sans-serif; --font-sans: "Outfit", sans-serif; --font-mono: "JetBrains Mono", monospace;
+  Volt accent (achievement only, not a button colour):
+    light: --volt: #aacc00 (fill) / --volt-ink: #334d00 (text on light)
+    dark:  --volt: #c6f135 (fill + text) with ink text on the fill
+*/
+:root {
+  --radius: 0.75rem; /* md = 12px */
+  --background: #f4f6fb;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --card-foreground: #0b1220;
+  --popover: #ffffff;
+  --popover-foreground: #0b1220;
+  --primary: #2743d6;
+  --primary-foreground: #ffffff;
+  --secondary: #0b1220;
+  --secondary-foreground: #f4f6fb;
+  --muted: #e6eaf3;
+  --muted-foreground: #5a6577;
+  --accent: #e3e9ff;
+  --accent-foreground: #2743d6;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #d9deeb;
+  --input: #d9deeb;
+  --ring: #2743d6;
+  --chart-1: #2743d6;
+  --chart-2: #7a9b00;
+  --chart-3: #f59e0b;
+  --chart-4: #0ea5e9;
+  --chart-5: #dc2626;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0b1220;
+  --sidebar-primary: #2743d6;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e3e9ff;
+  --sidebar-accent-foreground: #2743d6;
+  --sidebar-border: #d9deeb;
+  --sidebar-ring: #2743d6;
+  --volt: #aacc00;
+  --volt-ink: #334d00;
+  --shadow-color: rgba(11, 18, 32, 0.08);
+}
+.dark {
+  --radius: 0.75rem;
+  --background: #080d18;
+  --foreground: #edf1f8;
+  --card: #0e1626;
+  --card-foreground: #edf1f8;
+  --popover: #111c31;
+  --popover-foreground: #edf1f8;
+  --primary: #7d9bff;
+  --primary-foreground: #080d18;
+  --secondary: #edf1f8;
+  --secondary-foreground: #0b1220;
+  --muted: #16223c;
+  --muted-foreground: #93a1bb;
+  --accent: #1b2b52;
+  --accent-foreground: #aebfff;
+  --destructive: #f87171;
+  --destructive-foreground: #080d18;
+  --border: #22304d;
+  --input: #26365a;
+  --ring: #7d9bff;
+  --chart-1: #7d9bff;
+  --chart-2: #c6f135;
+  --chart-3: #fbbf24;
+  --chart-4: #38bdf8;
+  --chart-5: #f87171;
+  --sidebar: #0b1322;
+  --sidebar-foreground: #edf1f8;
+  --sidebar-primary: #7d9bff;
+  --sidebar-primary-foreground: #080d18;
+  --sidebar-accent: #1b2b52;
+  --sidebar-accent-foreground: #aebfff;
+  --sidebar-border: #22304d;
+  --sidebar-ring: #7d9bff;
+  --volt: #c6f135;
+  --volt-ink: #0b1220;
+  --shadow-color: rgba(0, 0, 0, 0.4);
+}
+/* System B extras (optional utilities) */
+.font-display { font-family: "Space Grotesk", sans-serif; }
+.tnum { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
