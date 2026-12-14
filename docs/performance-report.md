@@ -66,3 +66,89 @@ All API responses carry `cache-control: public, max-age=0, must-revalidate` and 
 - Server-side timings per function (Vercel runtime logs were not accessible).
 - Lighthouse scores, mobile/throttled network, multi-region tests.
 - Re-run this report after fixes 1-5 to quantify gains.
+
+---
+
+## 5. After — ARY-183 fixes applied
+
+Implemented on `feat/perf-ary183` (PR into `feat/mix-design-system-ary179`).
+After-numbers: local production build (`next start`) on this machine against
+the same Atlas cluster via `.env.local` — absolute values differ from Vercel
+(region, Clerk dev-instance overhead), orders of magnitude carry over.
+Re-measure on the preview after deploy.
+
+| Endpoint / page | Before (preview) | After (local, warm) |
+| --- | --- | --- |
+| `GET /api/questions/get-all?homePage=true` | **8.3 s**, 56 KB | **0.44–0.55 s**, 57 KB |
+| `get-all?sortBy=votes-desc` | 4.6 s, 85 KB | 0.49 s, 87 KB |
+| `get-all` other sorts | same slow path | 0.43–0.54 s |
+| `GET /api/questions/getAllSubjects` | 4.7–4.9 s every home load | 62 ms first hit, **4–5 ms cached** (+ `s-maxage=300`) |
+| `GET /api/subjects/getAll`, `/api/tags/getAll` | per-item query fan-out | 225–260 ms cold compute → **5–6 ms cached** |
+| `GET /api/questions/getQuestionById` | 1.9–2.4 s | 0.48 s (no answers); 0.60 s (22 answers + nested comments) |
+| Question page LCP | 5.0 s | API ~4× faster and one request instead of two sequential; confirm LCP on preview (target < 2.5 s) |
+| Home `/` | shell, content after 8.3 s API | Server-rendered HTML **with titles included** (0.71 s locally incl. DB + Clerk) |
+| Public pages in `next build` | every route `ƒ` | `/popular-tags`, `/popular-subjects`, `/community`, `/subjects`, `/tags` are `○` static; `/` is `ƒ` by design (server reads `searchParams` for filtering, renders in ~0.5 s) |
+| JS bundle | 300–333 KB gzip/page, `/chat` 643 KB, `ogl` on every page | `ogl` gone from client chunks (grep-verified); Tiptap JS gone; question-page forms lazy. Re-measure gzip on preview. |
+
+### Fix status (against §3)
+
+1. **get-all rewritten** — one aggregation (count-only lookups, DB-side
+   sort/skip/limit, `$facet` total), one batched Clerk `getUserList`,
+   `sortBy`/`page` validated before DB work, subject validated against the
+   schema enum (per-request `distinct` dropped), `console.log` dumps
+   removed. Response shape and error bodies/statuses unchanged
+   (spot-checked incl. 400/404 parity).
+2. **Cached** — `getAllSubjects` (`unstable_cache` 300 s + `s-maxage=300,
+   stale-while-revalidate=600`); `subjects/getAll` + `tags/getAll` recomputed
+   with 3 grouped queries (was per-subject → per-question → per-answer),
+   cached 60 s + `s-maxage=60, stale-while-revalidate=300`. Sort comparators
+   preserved verbatim.
+3. **Layout** — unused `await currentUser()` removed (it forced every route
+   dynamic). Navbar/footer gained `Suspense` boundaries (they use
+   `useSearchParams`; previously masked). Five authenticated
+   `useSearchParams` pages got the same static-shell treatment so the build
+   passes; behavior unchanged.
+4. **Home server component** — question page + subjects fetched on the
+   server; invalid page/sortBy/subject redirect with the old client
+   recovery semantics.
+5. **Cold starts** — Mongoose connection promise cached on `globalThis`,
+   throws instead of `process.exit`, no repeated listeners, no top-level
+   import of every model. **Open item:** Vercel function region vs Atlas
+   region still needs a dashboard check (no `vercel.json` in repo; SRV host
+   encodes no region). Set regions if mismatched.
+6. **getQuestionById** — question/answers/direct comments in parallel, one
+   `$in` query for answer comments, one bucketed Like query, one batched
+   user lookup. Additive `questionComments` field so the page makes one
+   request (parallel-fetch fallback kept). `getAllByQuestionId` batched too.
+7. **Bundle** — unused spotlight imports removed from `ThemeWrapper`
+   (`ogl` shipped on every page through them); dead Tiptap/TinyMCE imports
+   removed from `AskQuestionFormTA`; question-page forms `next/dynamic`.
+   Left: `framer-motion` + `motion` duplication, dead legacy form files
+   (unimported/unbundled), `/chat` internals.
+8. **Pagination prefetch off** — `prefetch={false}` on home pagination links.
+9. **Indexes** — created live (and declared in schemas):
+   `questions.createdAt_-1`, compound `likes` (`question`/`answer`/`comment`
+   + `isLiked`). `answers.question`, `comments.question`, `comments.answer`
+   already existed. Re-runnable: `scripts/create-indexes.mjs`
+   (index creation only). Clerk production keys: still recommended for
+   preview measurements.
+
+### Verification
+
+- `npm run test:unit` — 15/15 pass (pure param/metric helpers in
+  `lib/server/questionParams.ts`). Route handlers covered by live smoke
+  checks instead (no test runner in repo; route modules pull in
+  Next/Mongoose/Clerk boundaries).
+- `npm run build` — passes; public pages `○`, `/` `ƒ` (see fix 3).
+- `npx tsc --noEmit` — no new errors (3 pre-existing in untouched files).
+- Live smoke vs Atlas from the production build: timings above, response
+  shapes key-checked, error parity (missing page → 400, bogus sortBy →
+  400, bogus home subject → 404, page out of range → 400).
+
+### Follow-ups
+
+- Re-run §1 measurements on the preview deploy and update this file.
+- Verify Vercel ↔ Atlas region match (fix 5).
+- Confirm question-page LCP < 2.5 s on the preview (needs authenticated
+  session; unauthenticated local curl is blocked by Clerk dev-instance
+  middleware, pre-existing).
