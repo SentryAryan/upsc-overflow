@@ -44,6 +44,12 @@ const likeSchema: Schema<LikeTypeSchema> = new mongoose.Schema(
   }
 );
 
+// ARY-183 item 8: vote counts/filter by isLiked per target — compound
+// indexes serve the get-all aggregation lookups and getQuestionById.
+likeSchema.index({ question: 1, isLiked: 1 });
+likeSchema.index({ answer: 1, isLiked: 1 });
+likeSchema.index({ comment: 1, isLiked: 1 });
+
 const Like =
   mongoose.models.Like || mongoose.model<LikeTypeSchema>("Like", likeSchema);
 
