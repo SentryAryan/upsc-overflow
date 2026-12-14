@@ -16,7 +16,6 @@ import { ArrowDown, Check, Copy, Send, BookUser, User } from "lucide-react";
 import Image from "next/image";
 import React, { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Spotlight } from "../ui/spotlight";
 import { MessageWithReactions } from "@/components/ui/reaction-chip";
 import { Reaction } from "@/convex/schema";
 
@@ -211,11 +210,11 @@ const Chat = ({
   return (
     <div className="container mx-auto flex flex-col items-center w-full px-4 gap-8 pt-12 md:pt-4 scroll-smooth">
       {/* Spotlight */}
-      <Spotlight className="fixed top-0 left-0" fill="#1c9cf0" />
+      
 
       {/* Title */}
       <div className="flex items-center justify-center gap-4 text-card-foreground mt-10 md:mt-0">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow-no-hover">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow-no-hover">
           <Image
             src={receiver.imageUrl}
             alt="User"
@@ -225,8 +224,7 @@ const Chat = ({
           />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground text-center"
         >
           {receiver.fullName}
         </h1>
@@ -235,17 +233,16 @@ const Chat = ({
       {/* Messages */}
       <div
         className={cn(
-          "w-full bg-background border-mode rounded-lg p-4 md:p-6 card-shadow-no-hover scroll-smooth flex flex-col items-center justify-between min-h-screen"
+          "w-full bg-card text-card-foreground border border-border rounded-lg p-4 md:p-6 shadow-[var(--shadow-mode)] scroll-smooth flex flex-col items-center justify-between min-h-screen"
         )}
       >
         {/* Title */}
         <div className="flex items-center justify-center gap-4 text-card-foreground mt-10 md:mt-0">
-          <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow-no-hover">
+          <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow-no-hover">
             <BookUser className="w-4 h-4 sm:w-5 sm:h-5" />
           </span>
           <h1
-            className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+            className="text-4xl md:text-5xl font-bold text-foreground text-center"
           >
             Grow together
           </h1>
@@ -291,7 +288,7 @@ const Chat = ({
                     key={s}
                     type="button"
                     onClick={() => setInput(s)}
-                    className="group w-full text-left px-4 py-3 rounded-lg border-mode bg-background hover:bg-primary/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="group w-full text-left px-4 py-3 rounded-lg border border-border bg-background hover:border-ring/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-sm md:text-base">{s}</span>
@@ -309,10 +306,10 @@ const Chat = ({
               <div
                 key={message._id}
                 ref={i === messages.length - 1 ? lastMsgRef : undefined}
-                className={`whitespace-pre-wrap p-3 rounded-md border-mode flex flex-col gap-2 group relative ${
+                className={`whitespace-pre-wrap p-3 rounded-lg border flex flex-col gap-2 group relative max-w-[85%] ${
                   message.sender.id === user?.id
-                    ? "bg-primary/5 ml-auto"
-                    : "bg-background mr-auto"
+                    ? "bg-primary text-primary-foreground border-primary ml-auto"
+                    : "bg-background border-border mr-auto"
                 }`}
               >
                 {/* Message Header */}
@@ -328,7 +325,7 @@ const Chat = ({
                   ) : (
                     <User />
                   )}
-                  <span className="text-lg font-[900] text-primary mr-2">
+                  <span className="font-mono text-[11px] uppercase tracking-wide opacity-75 mr-2">
                     {message.sender.fullName || "User"}:
                   </span>
                   <button
@@ -339,17 +336,15 @@ const Chat = ({
                         message.content as any
                       )
                     }
-                    className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground  cursor-pointer font-[900]! ${
-                      copiedId === message._id
-                        ? "text-green-500 hover:bg-green-500/20"
-                        : "hover:bg-muted"
-                    } transition-all ease-in-out duration-300 hover:scale-105`}
+                    className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs opacity-80 hover:opacity-100 cursor-pointer font-bold ${
+                      copiedId === message._id ? "opacity-100" : ""
+                    } transition-opacity`}
                     title="Copy message"
                   >
                     {copiedId === message._id ? (
                       <>
-                        <Check className="w-3 h-3 text-green-500" />
-                        <span className="text-green-500">Copied</span>
+                        <Check className="w-3 h-3" />
+                        <span>Copied</span>
                       </>
                     ) : (
                       <>
@@ -378,10 +373,10 @@ const Chat = ({
       <div className="mt-6 fixed bottom-1 left-0 right-0 flex justify-center items-center w-screen px-6 md:px-10">
         <form
           onSubmit={handleSubmit}
-          className="container relative w-full flex flex-col justify-center items-center h-full bg-background rounded-xl shadow-lg border-2 border-border max-w-5xl"
+          className="container relative w-full flex flex-col justify-center items-center h-full bg-card rounded-lg border border-border shadow-[var(--shadow-mode)] max-w-5xl"
         >
           <Textarea
-            className="py-6 px-4 rounded-xl bg-background! border-mode font-md container! w-full! disabled:opacity-100! border-2 shadow-none! border-none! resize-none! ring-0! focus-visible:ring-0! focus-visible:ring-offset-0! focus-visible:outline-none! focus-visible:border-none! hover:outline-none! hover:ring-none! focus:outline-none! focus:ring-none! focus:ring-offset-none!"
+            className="py-6 px-4 rounded-none bg-transparent border-0 shadow-none resize-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
             rows={1}
             style={{
               height: "scroll",
@@ -411,10 +406,10 @@ const Chat = ({
                   e.preventDefault();
                   scrollToBottom(true);
                 }}
-                className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground hover:scale-105 transition-transform ease-in-out duration-300 cursor-pointer font-[900]!"
+                className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md text-foreground transition-colors cursor-pointer font-bold"
               >
                 Go to latest message{" "}
-                <ArrowDown className="w-4 h-4 font-[900]!" />
+                <ArrowDown className="w-4 h-4 font-bold!" />
               </Button>
 
               {/* Load More button */}
@@ -426,7 +421,7 @@ const Chat = ({
                     e.preventDefault();
                     loadMore(limit);
                   }}
-                  className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground hover:scale-105 transition-transform ease-in-out duration-300 cursor-pointer font-[900]!"
+                  className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md text-foreground transition-colors cursor-pointer font-bold"
                 >
                   Load Previous Messages
                 </Button>
@@ -436,11 +431,10 @@ const Chat = ({
             {/* Send button */}
             <Button
               type="submit"
-              variant="outline"
-              size="icon"
-              className="w-max flex justify-center items-center rounded-full transition-transform hover:scale-105 p-2 gap-2 font-[900]!"
+              variant="default"
+              className="flex items-center gap-2 px-4 font-bold"
             >
-              <Send className="h-8 w-8" />
+              <Send className="h-4 w-4" />
               <span>Send</span>
             </Button>
           </div>

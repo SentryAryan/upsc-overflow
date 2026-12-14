@@ -6,7 +6,6 @@ import PulsatingLoader from "@/components/Loaders/PulsatingLoader";
 import ChatMenu from "@/components/Menu/chat/ChatMenu";
 import { Sidebar, SidebarBody } from "@/components/ui/aceternity/sidebar";
 import { Button } from "@/components/ui/button";
-import { Spotlight } from "@/components/ui/spotlight";
 import { Textarea } from "@/components/ui/textarea";
 import { ChatTypeSchema } from "@/db/models/chat.model";
 import { ChatTabTypeSchema } from "@/db/models/chatTab.model";
@@ -339,10 +338,10 @@ export default function ChatPage() {
     <div className="w-full flex flex-col gap-6 items-center justify-center">
       {/* Title */}
       <div className="flex items-center justify-center gap-4 text-card-foreground mt-6 md:mt-2">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow-no-hover">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow-no-hover">
           <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
-        <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center">
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground text-center">
           AI Chat({messages.length})
         </h1>
       </div>
@@ -422,7 +421,7 @@ export default function ChatPage() {
                             }
                           }}
                           className={cn(
-                            "w-[95%] py-2 px-4 flex justify-start items-center gap-2 rounded-full! hover:bg-muted hover:text-primary cursor-pointer transition-all ease-in-out duration-300 hover:scale-105 border-2 border-border",
+                            "w-[95%] py-2 px-4 flex justify-start items-center gap-2 rounded-full! hover:bg-muted hover:text-primary cursor-pointer transition-all ease-in-out duration-300  border-2 border-border",
                             selectedChatTab?._id?.toString() ===
                               chatTab?._id?.toString() &&
                               "bg-muted shadow-md border-2! border-primary! text-primary"
@@ -884,7 +883,7 @@ function Chat({
   return (
     <div className="container mx-auto flex flex-col items-center w-full px-4 gap-8 pt-12 md:pt-4 min-h-screen scroll-smooth">
       {/* Spotlight */}
-      <Spotlight className="fixed top-0 left-0" fill="#1c9cf0" />
+      
 
       {/* Messages */}
       <div
@@ -927,7 +926,7 @@ function Chat({
                       key={s}
                       type="button"
                       onClick={() => setInput(s)}
-                      className="group w-full text-left px-4 py-3 rounded-lg border-mode bg-background hover:bg-primary/5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="group w-full text-left px-4 py-3 rounded-lg border border-border bg-background hover:border-ring/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <div className="flex items-center justify-between gap-3">
                         <span className="text-sm md:text-base">{s}</span>
@@ -956,10 +955,10 @@ function Chat({
                 <div
                   key={message.id}
                   ref={i === messages.length - 1 ? lastMsgRef : undefined}
-                  className={`whitespace-pre-wrap p-3 rounded-md border-mode flex flex-col gap-2 ${
+                  className={`whitespace-pre-wrap p-3 rounded-lg border flex flex-col gap-2 max-w-[85%] ${
                     message.role === "user"
-                      ? "bg-primary/5"
-                      : "bg-background"
+                      ? "bg-primary text-primary-foreground border-primary ml-auto"
+                      : "bg-background border-border mr-auto"
                   }`}
                 >
                   {/* Message Header */}
@@ -977,11 +976,11 @@ function Chat({
                         <User />
                       )
                     ) : ProviderIcon ? (
-                      <ProviderIcon className="w-4 h-4 text-primary font-[900]" />
+                      <ProviderIcon className="w-4 h-4 font-bold" />
                     ) : (
-                      <Brain className="w-4 h-4 text-primary font-[900]" />
+                      <Brain className="w-4 h-4 font-bold" />
                     )}
-                    <span className="text-lg font-[900] text-primary mr-2">
+                    <span className="font-mono text-[11px] uppercase tracking-wide opacity-75 mr-2">
                       {message.role === "user"
                         ? `${user?.fullName || "User"}`
                         : `${
@@ -1000,17 +999,15 @@ function Chat({
                       onClick={() =>
                         copyMessageToClipboard(message.id, message.parts as any)
                       }
-                      className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs text-muted-foreground  cursor-pointer font-[900]! ${
-                        copiedId === message.id
-                          ? "text-green-500 hover:bg-green-500/20"
-                          : "hover:bg-muted"
-                      } transition-all ease-in-out duration-300 hover:scale-105`}
+                      className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs opacity-80 hover:opacity-100 cursor-pointer font-bold ${
+                        copiedId === message.id ? "opacity-100" : ""
+                      } transition-opacity`}
                       title="Copy message"
                     >
                       {copiedId === message.id ? (
                         <>
-                          <Check className="w-3 h-3 text-green-500" />
-                          <span className="text-green-500">Copied</span>
+                          <Check className="w-3 h-3" />
+                          <span>Copied</span>
                         </>
                       ) : (
                         <>
@@ -1171,10 +1168,10 @@ function Chat({
       <div className="mt-6 fixed bottom-1 left-0 right-0 flex justify-center items-center w-screen px-6 md:px-10">
         <form
           onSubmit={handleSubmit}
-          className="container relative w-full flex flex-col justify-end items-center h-full bg-background rounded-xl shadow-lg border-2 border-border max-w-5xl"
+          className="container relative w-full flex flex-col justify-end items-center h-full bg-card rounded-lg border border-border shadow-[var(--shadow-mode)] max-w-5xl"
         >
           {/* <Input
-            className="p-6 rounded-xl bg-background! border-mode card-shadow-no-hover font-md container! w-full! disabled:opacity-100! border-2"
+            className="p-4 rounded-none bg-transparent border-0 shadow-none resize-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
             value={input}
             placeholder="Type your message..."
             onChange={(e) => setInput(e.currentTarget.value)}
@@ -1272,7 +1269,7 @@ function Chat({
                   type="button"
                   variant="outline"
                   className={cn(
-                    "w-full! sm:w-max! flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground hover:scale-105 hover:text-foreground! transition-transform ease-in-out duration-300 cursor-pointer font-[900]! size-9",
+                    "w-full! sm:w-max! flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  hover:text-foreground! transition-transform ease-in-out duration-300 cursor-pointer font-bold! size-9",
                     reasoning && "bg-muted! text-primary hover:text-primary!",
                     "sm:w-10 sm:h-10"
                   )}
@@ -1295,10 +1292,10 @@ function Chat({
                   e.preventDefault();
                   scrollToBottom(true);
                 }}
-                className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground hover:scale-105 transition-transform ease-in-out duration-300 cursor-pointer font-[900]!"
+                className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  transition-transform ease-in-out duration-300 cursor-pointer font-bold!"
               >
                 Go to latest message{" "}
-                <ArrowDown className="w-4 h-4 font-[900]!" />
+                <ArrowDown className="w-4 h-4 font-bold!" />
               </Button>
 
               {/* View All Chats Tabs */}
@@ -1320,7 +1317,7 @@ function Chat({
                   variant="default"
                   onClick={() => stop()}
                   size="icon"
-                  className="w-full sm:w-max rounded-md transition-transform hover:scale-105 px-2 py-4 bg-destructive/10 shadow-none border-1 border-destructive text-lg hover:bg-destructive/20!"
+                  className="w-full sm:w-max rounded-md transition-transform  px-2 py-4 bg-destructive/10 shadow-none border-1 border-destructive text-lg hover:bg-destructive/20!"
                 >
                   <Ban className="h-6 w-6 text-destructive" />
                   <span className="sr-only">Stop</span>
@@ -1330,7 +1327,7 @@ function Chat({
                   type="submit"
                   variant="default"
                   size="icon"
-                  className="w-full sm:w-max rounded-md transition-transform hover:scale-105 p-2"
+                  className="w-full sm:w-max rounded-md transition-transform  p-2"
                 >
                   <Send className="h-6 w-6" />
                   <span className="sr-only">Send</span>

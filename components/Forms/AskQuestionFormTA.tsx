@@ -139,7 +139,7 @@ export function AskQuestionFormTA({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="w-full p-6 border-3 border-secondary! dark:border-border! card-shadow rounded-md space-y-6 transition-all duration-300 ease-in-out group"
+        className="w-full p-6 bg-card border border-border shadow-[var(--shadow-mode)] rounded-lg space-y-6"
       >
         <InputFormField
           control={form.control}

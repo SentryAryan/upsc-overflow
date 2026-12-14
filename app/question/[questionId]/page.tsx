@@ -37,8 +37,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Spotlight } from "../../../components/ui/spotlight";
-
 export interface AnswerWithUser extends AnswerTypeSchema {
   user: User;
   comments?: CommentWithUser[];
@@ -573,25 +571,21 @@ const QuestionPage = () => {
 
   return (
     <div className="container mx-auto px-6 md:px-10 pt-12 md:pt-0 flex flex-col gap-6 min-h-screen transition-all duration-300 ease-in-out">
-      <Spotlight
-        className="-top-70 left-0 md:-top-70 md:left-60"
-        fill="#1c9cf0"
-      />
+      
       {/* Title */}
       <div className="flex flex-wrap items-center justify-center gap-4 text-card-foreground md:mt-0">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow">
           <MessageCircleQuestion className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground text-center"
         >
           Question Details
         </h1>
       </div>
       
       {/* Question Section - Enhanced */}
-      <div className="bg-background rounded-lg shadow-md hover:shadow-lg p-6 md:p-8 border-2 border-border transition-all group">
+      <div className="bg-card text-card-foreground rounded-lg shadow-[var(--shadow-mode)] p-6 md:p-8 border border-border transition-colors group">
         <div className="flex justify-between items-start mb-4">
           <h1 className="text-2xl md:text-3xl font-bold text-card-foreground flex-1">
             {question.title}
@@ -683,7 +677,7 @@ const QuestionPage = () => {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger
-                  className="ml-auto text-sm px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border"
+                  className="ml-auto text-sm px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-bold border border-primary dark:border-border"
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(`/subjects?subject=${question.subject}`);
@@ -757,8 +751,8 @@ const QuestionPage = () => {
                 (question.questionLikes || 0) -
                   (question.questionDislikes || 0) >=
                 0
-                  ? "text-green-600 dark:text-green-400"
-                  : "text-red-600 dark:text-red-400"
+                  ? "text-primary"
+                  : "text-destructive"
               }`}
             >
               {(question.questionLikes || 0) -
@@ -809,7 +803,7 @@ const QuestionPage = () => {
               <TooltipProvider key={index}>
                 <Tooltip>
                   <TooltipTrigger
-                    className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                    className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/tags?tag=${encodeURIComponent(tag)}`);
@@ -947,8 +941,8 @@ const QuestionPage = () => {
                                 (comment.commentLikes || 0) -
                                   (comment.commentDislikes || 0) >=
                                 0
-                                  ? "text-green-600 dark:text-green-400"
-                                  : "text-red-600 dark:text-red-400"
+                                  ? "text-primary"
+                                  : "text-destructive"
                               }`}
                             >
                               {(comment.commentLikes || 0) -
@@ -1120,7 +1114,7 @@ const QuestionPage = () => {
         <>
           {/* Add Answer Section */}
           <div
-            className="bg-background rounded-lg shadow-md hover:shadow-lg p-6 md:p-8 border-2 border-border transition-all group"
+            className="bg-card text-card-foreground rounded-lg shadow-[var(--shadow-mode)] p-6 md:p-8 border border-border transition-colors group"
             // These are the lines for the card hover effect(Title in the direction of the mouse)
             // ref={cardRef}
             // style={cardStyle}
@@ -1135,7 +1129,7 @@ const QuestionPage = () => {
               </h2>
               <button
                 onClick={toggleAnswerForm}
-                className="text-sm text-primary hover:text-primary/80 flex items-center bg-primary/10 hover:bg-primary/20 border border-primary/20 px-4 py-2 rounded-full transition-all duration-300 ease-in-out cursor-pointer animate-in group-hover:filter-shadow font-[900]"
+                className="text-sm text-primary hover:text-primary/80 flex items-center bg-primary/10 hover:bg-primary/20 border border-primary/20 px-4 py-2 rounded-full transition-all duration-300 ease-in-out cursor-pointer animate-in group-hover:filter-shadow font-bold"
               >
                 {isAnswerFormExpanded ? "Cancel" : "Give Answer"}
               </button>
@@ -1163,7 +1157,7 @@ const QuestionPage = () => {
           </div>
 
           {/* Answers Section - Enhanced */}
-          <div className="bg-background rounded-lg shadow-md hover:shadow-lg p-6 md:p-8 border-2 border-border transition-all">
+          <div className="bg-card text-card-foreground rounded-lg shadow-[var(--shadow-mode)] p-6 md:p-8 border border-border transition-colors">
             <h2 className="text-xl md:text-2xl font-bold mb-6 text-card-foreground flex items-center transition-all duration-300 ease-in-out">
               Answers
               <span className="ml-3 text-sm bg-secondary text-secondary-foreground font-medium px-2.5 py-1 rounded-full">
@@ -1337,8 +1331,8 @@ const QuestionPage = () => {
                             (answer.answerLikes || 0) -
                               (answer.answerDislikes || 0) >=
                             0
-                              ? "text-green-600 dark:text-green-400"
-                              : "text-red-600 dark:text-red-400"
+                              ? "text-primary"
+                              : "text-destructive"
                           }`}
                         >
                           {(answer.answerLikes || 0) -
@@ -1529,8 +1523,8 @@ const QuestionPage = () => {
                                             (comment.commentLikes || 0) -
                                               (comment.commentDislikes || 0) >=
                                             0
-                                              ? "text-green-600 dark:text-green-400"
-                                              : "text-red-600 dark:text-red-400"
+                                              ? "text-primary"
+                                              : "text-destructive"
                                           }`}
                                         >
                                           {(comment.commentLikes || 0) -

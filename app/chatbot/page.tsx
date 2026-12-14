@@ -35,7 +35,7 @@ import {
 import { useState } from "react";
 import { useChat } from "@ai-sdk/react";
 import { Response } from "@/components/ai-elements/response";
-import { GlobeIcon, RefreshCcwIcon, CopyIcon } from "lucide-react";
+import { GlobeIcon, RefreshCcwIcon, CopyIcon, Sparkles } from "lucide-react";
 import { models } from "@/app/chat/page";
 import {
   Source,
@@ -87,6 +87,15 @@ const ChatBotDemo = () => {
   return (
     <div className="max-w-4xl mx-auto p-6 relative size-full h-screen">
       <div className="flex flex-col h-full">
+        {/* ARY-181 preview header: pageicon + display heading, shared chrome unchanged. */}
+        <div className="flex items-center justify-center gap-3 shrink-0 pb-4">
+          <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border">
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
+          </span>
+          <h1 className="text-3xl md:text-4xl font-bold text-foreground text-center">
+            Chatbot
+          </h1>
+        </div>
         <Conversation className="h-full">
           <ConversationContent>
             {messages.map((message) => (
@@ -121,7 +130,7 @@ const ChatBotDemo = () => {
                       return (
                         <React.Fragment key={`${message.id}-${i}`}>
                           <Message from={message.role}>
-                            <MessageContent className="text-foreground bg-card">
+                            <MessageContent className={message.role === "user" ? "bg-primary text-primary-foreground" : "text-foreground bg-card border border-border"}>
                               <Response>{part.text}</Response>
                             </MessageContent>
                           </Message>

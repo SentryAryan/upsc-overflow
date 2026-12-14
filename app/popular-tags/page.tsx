@@ -8,7 +8,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import HomePagination from "../../components/Filters/HomePagination";
 import PulsatingLoader from "../../components/Loaders/PulsatingLoader";
-import { Spotlight } from "../../components/ui/spotlight";
 import { toast } from "sonner";
 
 const PopularTagsPage = () => {
@@ -83,12 +82,11 @@ const PopularTagsPage = () => {
     <div className="container flex flex-col items-center w-full px-6 md:px-10 pt-12 md:pt-0 gap-8">
       {/* Title */}
       <div className="flex flex-wrap items-center justify-center gap-4 text-card-foreground">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow">
           <Tag className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground text-center"
         >
           Popular Tags({tagsWithMetrics.length})
         </h1>
@@ -114,10 +112,7 @@ const PopularTagsPage = () => {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-8 w-full ">
-          <Spotlight
-            className="-top-140 left-0 md:-top-120 md:left-60"
-            fill="#1c9cf0"
-          />
+          
           {tagsWithMetrics.map((tagWithMetrics) => (
             <PopularCard
               key={tagWithMetrics.tag}

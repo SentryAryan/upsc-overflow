@@ -203,7 +203,7 @@ function Footerdemo() {
                     key={link.name}
                     href={link.url}
                     className={cn(
-                      "w-max px-4 py-2 rounded-full flex items-center gap-2 text-sm text-foreground hover:text-primary font-semibold hover:bg-muted  transition-all duration-300 hover:scale-105",
+                      "w-max px-4 py-2 rounded-full flex items-center gap-2 text-sm text-foreground hover:text-primary font-semibold hover:bg-muted  transition-all duration-300",
                       isActive
                         ? "bg-muted text-primary shadow-md"
                         : "text-foreground"
@@ -223,7 +223,7 @@ function Footerdemo() {
             <address className="flex flex-col gap-4 text-sm not-italic">
               {/* Address */}
               <span className="flex flex-col items-start gap-2 flex-wrap">
-                <span className="flex items-center gap-2 font-[900]">
+                <span className="flex items-center gap-2 font-bold">
                   <MapPin className="h-4 w-4" />
                   <p>Address:</p>
                 </span>
@@ -235,7 +235,7 @@ function Footerdemo() {
 
               {/* Phone */}
               <span className="flex flex-col items-start gap-2 flex-wrap">
-                <span className="flex items-center gap-2 font-[900]">
+                <span className="flex items-center gap-2 font-bold">
                   <Phone className="h-4 w-4" />
                   <p>Phone:</p>
                 </span>
@@ -244,7 +244,7 @@ function Footerdemo() {
 
               {/* Email */}
               <span className="flex flex-col items-start gap-2 flex-wrap">
-                <span className="flex items-center gap-2 font-[900]">
+                <span className="flex items-center gap-2 font-bold">
                   <Mail className="h-4 w-4" />
                   <p>Email:</p>
                 </span>
@@ -270,7 +270,7 @@ function Footerdemo() {
                         <Button
                           variant="outline"
                           size="icon"
-                          className="rounded-full hover:scale-115 hover:bg-muted transition-all duration-300"
+                          className="rounded-full hover:bg-muted transition-all duration-300"
                         >
                           <social.icon className="h-4 w-4" />
                           <span className="sr-only">{social.name}</span>

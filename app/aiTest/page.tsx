@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Spotlight } from "@/components/ui/spotlight";
 import { cn } from "@/lib/utils";
 import { useChat } from "@ai-sdk/react";
 import { Brain } from "lucide-react";
@@ -196,16 +195,13 @@ export default function TestPage() {
       className="max-w-7xl w-full rounded-md flex flex-col gap-6 items-center justify-center px-4 md:px-6 py-8
     min-h-screen bg-background card-shadow-no-hover"
     >
-      <Spotlight
-        className="-top-40 left-0 md:left-60 md:-top-20"
-        fill="#1c9cf0"
-      />
+      
       {/* Title */}
       <div className="flex items-center justify-center gap-4 text-card-foreground mt-6 md:mt-2">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow-no-hover">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow-no-hover">
           <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
-        <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center">
+        <h1 className="text-4xl md:text-5xl font-bold text-foreground text-center">
           AI Test Generator
         </h1>
       </div>
@@ -243,7 +239,7 @@ export default function TestPage() {
             disabled={status === "streaming" || status === "submitted"}
             variant="outline"
             size="lg"
-            className="gap-2 bg-background! hover:scale-105! transition-transform! ease-in-out! duration-300! cursor-pointer font-[900]!"
+            className="gap-2 cursor-pointer font-bold"
           >
             {status === "streaming" || status === "submitted"
               ? "Generating..."
@@ -262,13 +258,13 @@ export default function TestPage() {
       {messages.length > 0 && (
         <div
           className={cn(
-            "w-full bg-background border-mode rounded-lg p-4 md:p-6 card-shadow-no-hover scroll-smooth flex flex-col gap-4"
+            "w-full bg-card border border-border rounded-lg p-4 md:p-6 shadow-[var(--shadow-mode)] scroll-smooth flex flex-col gap-4"
           )}
         >
           {messages.map((message, index) => (
             <div key={message.id}>
               {index === 1 ? (
-                <p className="text-lg text-foreground">
+                <p className="kicker mb-2">
                   {message.parts.filter((part) => part?.type === "text")[0]
                     ?.state === "streaming"
                     ? "Generating Questions..."
@@ -277,7 +273,7 @@ export default function TestPage() {
               ) : (
                 index === messages.length - 1 &&
                 message.role === "assistant" && (
-                  <p className="text-lg text-foreground">
+                  <p className="kicker mb-2">
                     {message.parts.filter((part) => part?.type === "text")[0]
                       ?.state === "streaming"
                       ? "Generating Review..."
@@ -286,7 +282,7 @@ export default function TestPage() {
                 )
               )}
               {message.role === "assistant" && (
-                <div className="p-3 rounded-md border-mode bg-primary/5">
+                <div className="p-3 rounded-md border border-border bg-background">
                   {message.parts
                     .filter((part) => part.type === "text")
                     .map((part, i) => {
@@ -311,7 +307,7 @@ export default function TestPage() {
         status === "ready" && (
           <div
             className={cn(
-              "w-full bg-background border-mode rounded-lg p-4 md:p-6 card-shadow-no-hover scroll-smooth mt-4"
+              "w-full bg-card border border-border rounded-lg p-4 md:p-6 shadow-[var(--shadow-mode)] scroll-smooth mt-4"
             )}
           >
             <h2 className="text-2xl font-bold mb-4 text-center">

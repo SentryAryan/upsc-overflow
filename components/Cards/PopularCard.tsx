@@ -14,7 +14,6 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 
 interface TagWithMetrics {
   tag: string;
@@ -55,9 +54,6 @@ const PopularCard = ({
   subjectWithMetrics,
 }: PopularCardProps) => {
   const router = useRouter();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const metricsInfo: MetricsInfo[] = [
     {
       icon: MessageCircleQuestion,
@@ -97,48 +93,9 @@ const PopularCard = ({
     },
   ];
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    // Calculate mouse position relative to card center
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-
-    // Convert to percentage of card dimensions for smoother effect
-    const rotateX = (mouseY / rect.height) * -10; // Vertical tilt (inverted)
-    const rotateY = (mouseX / rect.width) * 10; // Horizontal tilt
-
-    setMousePosition({ x: rotateY, y: rotateX });
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setMousePosition({ x: 0, y: 0 }); // Reset to center
-  };
-
-  const cardStyle = {
-    transform: isHovered
-      ? `perspective(1000px) rotateX(${mousePosition.y}deg) rotateY(${mousePosition.x}deg) translateZ(10px)`
-      : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)",
-    transition: isHovered ? "none" : "transform 0.3s ease-out",
-  };
-
   return (
     <div
-      className="bg-background rounded-lg card-shadow transition-all duration-300 p-3 sm:p-4 md:p-6 border-mode w-full h-full flex flex-col cursor-pointer group relative before:absolute before:bg-accent before:inset-0 before:translate-x-[-100%] before:transition-transform overflow-hidden before:duration-300 before:ease-in-out before:rounded-lg hover:before:translate-x-0 animate-slide-up before:shadow-mode-hover"
-      ref={cardRef}
-      style={cardStyle}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className="bg-card text-card-foreground rounded-lg border border-border shadow-[var(--shadow-mode)] transition-colors duration-200 p-3 sm:p-4 md:p-6 w-full h-full flex flex-col cursor-pointer group animate-slide-up hover:border-ring/60"
       onClick={() =>
         router.push(
           `/${popularCardType === "tags" ? "tags" : "subjects"}?${
@@ -164,7 +121,7 @@ const PopularCard = ({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger
-              className="ml-1 sm:ml-2 text-xs sm:text-sm px-2 sm:px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border flex-shrink-0"
+              className="ml-1 sm:ml-2 text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono whitespace-nowrap cursor-pointer border border-border flex-shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
                 router.push(
@@ -213,12 +170,12 @@ const PopularCard = ({
       {/* Card Description - Show first question title */}
       {/* First Question of Tags */}
       {popularCardType === "tags" && (
-        <div className="text-muted-foreground mb-3 sm:mb-4 flex-grow relative text-sm sm:text-base font-[900]">
+        <div className="text-muted-foreground mb-3 sm:mb-4 flex-grow relative text-sm sm:text-base font-bold">
           {tagWithMetrics?.firstQuestion ||
             "No questions available for this tag"}
           {tagWithMetrics?.numberOfQuestions &&
             tagWithMetrics?.numberOfQuestions > 1 && (
-              <div className="mt-2 text-xs opacity-75 font-[900]">
+              <div className="mt-2 text-xs opacity-75 font-bold">
                 +{tagWithMetrics?.numberOfQuestions - 1} more questions
               </div>
             )}
@@ -232,7 +189,7 @@ const PopularCard = ({
             "No questions available for this subject"}
           {subjectWithMetrics?.numberOfQuestions &&
             subjectWithMetrics?.numberOfQuestions > 1 && (
-              <div className="mt-2 text-xs opacity-75 font-[900]">
+              <div className="mt-2 text-xs opacity-75 font-bold">
                 +{subjectWithMetrics?.numberOfQuestions - 1} more questions
               </div>
             )}
@@ -251,7 +208,7 @@ const PopularCard = ({
                     <TooltipProvider key={subject}>
                       <Tooltip>
                         <TooltipTrigger
-                          className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                          className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                           onClick={(e) => {
                             e.stopPropagation();
                             router.push(
@@ -276,7 +233,7 @@ const PopularCard = ({
                     </TooltipProvider>
                   ))}
                 {tagWithMetrics.uniqueSubjects.length > 3 && (
-                  <span className="text-xs text-muted-foreground px-2 py-1 font-[900]">
+                  <span className="text-xs text-muted-foreground px-2 py-1 font-bold">
                     +{tagWithMetrics.uniqueSubjects.length - 3} more
                   </span>
                 )}
@@ -297,7 +254,7 @@ const PopularCard = ({
                     <TooltipProvider key={tag}>
                       <Tooltip>
                         <TooltipTrigger
-                          className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                          className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                           onClick={(e) => {
                             e.stopPropagation();
                             router.push(`/tags?tag=${encodeURIComponent(tag)}`);
@@ -320,7 +277,7 @@ const PopularCard = ({
                     </TooltipProvider>
                   ))}
                 {subjectWithMetrics?.uniqueTags.length > 3 && (
-                  <span className="text-xs text-muted-foreground px-2 py-1 font-[900]">
+                  <span className="text-xs text-muted-foreground px-2 py-1 font-bold">
                     +{subjectWithMetrics.uniqueTags.length - 3} more
                   </span>
                 )}
@@ -330,8 +287,8 @@ const PopularCard = ({
       )}
 
       {/* Card Footer */}
-      <div className="flex flex-col lg:flex-row flex-wrap items-start justify-between pt-3 sm:pt-4 border-t border-secondary dark:border-border mt-auto gap-2 sm:gap-3 relative">
-        <div className="flex items-center text-xs sm:text-sm text-muted-foreground min-w-0 flex-1 font-[900]">
+      <div className="flex flex-col lg:flex-row flex-wrap items-start justify-between pt-3 sm:pt-4 border-t border-border mt-auto gap-2 sm:gap-3 relative">
+        <div className="flex items-center text-xs sm:text-sm text-muted-foreground min-w-0 flex-1 font-bold">
           <div className="flex items-center">
             <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center mr-2 flex-shrink-0">
               {popularCardType === "tags" ? (
@@ -346,7 +303,7 @@ const PopularCard = ({
                 : subjectWithMetrics?.subject}
             </span>
           </div>
-          <span className="text-xs sm:text-sm opacity-75 ml-0 before:content-['•'] before:mx-2 font-[900]">
+          <span className="text-xs sm:text-sm opacity-75 ml-0 before:content-['•'] before:mx-2 font-bold">
             {popularCardType === "tags"
               ? tagWithMetrics?.numberOfQuestions
               : subjectWithMetrics?.numberOfQuestions}{" "}
@@ -359,9 +316,9 @@ const PopularCard = ({
           {metricsInfo.map((metric: MetricsInfo) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-1.5 sm:px-2 py-1 rounded-full border border-border text-xs sm:text-sm min-w-[40px] sm:min-w-[50px] justify-center group-hover:filter-shadow hover:shadow-none hover:scale-90 transition-all duration-300 font-[900]`}
+              className={`flex items-center ${metric.color} bg-muted px-2 py-1 rounded-full border border-border text-xs sm:text-sm min-w-[40px] sm:min-w-[50px] justify-center font-mono tabular-nums`}
             >
-              <metric.icon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 font-[900]" />
+              <metric.icon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 font-bold" />
               <span className="hidden sm:inline">{metric.value}</span>
               <span className="sm:hidden">{metric.value}</span>
             </span>

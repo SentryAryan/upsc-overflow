@@ -64,7 +64,7 @@ export function GiveAnswersForm({
     <Form {...form}>
       <form
         onSubmit={form.handleSubmit(onSubmit)}
-        className="w-full p-6 bg-background! rounded-lg shadow-md hover:shadow-lg transition-all duration-200 border-3 border-border space-y-6"
+        className="w-full p-6 bg-background border border-border rounded-lg space-y-6"
       >
         {Array.from({ length: numberOfAnswers }).map((_, index) => (
           <TextareaFormField

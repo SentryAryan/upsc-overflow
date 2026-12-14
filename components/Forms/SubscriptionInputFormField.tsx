@@ -34,7 +34,7 @@ const SubscriptionInputFormField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="label font-[900] group-hover:text-primary transition-all duration-300 ease-in-out">{label}</FormLabel>
+          <FormLabel className="label font-bold group-hover:text-primary transition-all duration-300 ease-in-out">{label}</FormLabel>
           <FormControl>
             <Input
               className={cn(className)}
@@ -43,7 +43,7 @@ const SubscriptionInputFormField = <T extends FieldValues>({
               {...field}
             />
           </FormControl>
-          <FormMessage className="font-[900] transition-all duration-300 ease-in-out" />
+          <FormMessage className="font-bold transition-all duration-300 ease-in-out" />
         </FormItem>
       )}
     />

@@ -39,7 +39,7 @@ export function SelectModelForm({
     >
       <SelectTrigger
         className={cn(
-          "max-w-[100%] cursor-pointer bg-background! font-[900]",
+          "max-w-[100%] cursor-pointer bg-background! font-bold",
           isDarkMode ? "dark" : ""
         )}
       >
@@ -49,7 +49,7 @@ export function SelectModelForm({
       {/* Applying dark class separately becuase radix portal is used inside SelectContent */}
       <SelectContent
         className={cn(
-          "sm:max-w-[100%] max-w-[300px] bg-background! font-[900]",
+          "sm:max-w-[100%] max-w-[300px] bg-background! font-bold",
           isDarkMode ? "dark" : ""
         )}
       >
@@ -65,10 +65,10 @@ export function SelectModelForm({
               key={model.value}
               value={model.value}
               className={cn(
-                "cursor-pointer hover:scale-105 transition-all duration-300 ease-in-out font-[900] text-foreground!",
+                "cursor-pointer transition-colors duration-200 font-bold text-foreground!",
                 isDarkMode ? "dark" : "",
                 selectedModel === model.value
-                  ? "bg-muted shadow-lg text-primary! hover:bg-muted!"
+                  ? "bg-accent text-accent-foreground hover:bg-accent!"
                   : ""
               )}
             >

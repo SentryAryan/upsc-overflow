@@ -56,9 +56,9 @@ export default function ChatMenu({
             <FloatingActionPanelTrigger
               title={`View All Chats :`}
               mode="actions"
-              className="cursor-pointer rounded-full p-4 flex items-center justify-center gap-2 shadow-md font-[900]! w-full"
+              className="cursor-pointer rounded-md p-4 flex items-center justify-center gap-2 shadow-[var(--shadow-mode)] font-bold w-full"
             >
-              <MessageCircle className="h-4 w-4 font-[900]" />
+              <MessageCircle className="h-4 w-4 font-bold" />
               <p className="text-md">View All Chats</p>
               {/* <div className="absolute top-0 left-0 w-full h-full">
                 <CircleX className="w-4 h-4" />
@@ -69,7 +69,7 @@ export default function ChatMenu({
           <FloatingActionPanelContent>
             {mode === "actions" ? (
               <div className="flex flex-col justify-center items-center gap-6 p-4">
-                <p className="text-lg font-[900] text-foreground">
+                <p className="text-lg font-bold text-foreground">
                   Total Chats: {chatTabs.length}
                 </p>
 
@@ -78,7 +78,7 @@ export default function ChatMenu({
                   onClick={handleNewChatCreate}
                   disabled={status === "submitted" || status === "streaming"}
                   variant="outline"
-                  className="w-full hover:scale-105 transition-all ease-in-out duration-300 cursor-pointer font-[900]! flex justify-center items-center mb-2"
+                  className="w-full transition-colors duration-200 cursor-pointer font-bold flex justify-center items-center mb-2"
                 >
                   <Plus className="w-5 h-5" /> New Chat
                 </Button>
@@ -89,7 +89,7 @@ export default function ChatMenu({
                     onClick={fetchChatTabs}
                     disabled={status === "submitted" || status === "streaming"}
                     variant="outline"
-                    className="w-full hover:scale-105 transition-all ease-in-out duration-300 cursor-pointer font-[900]! flex justify-center items-center mb-2"
+                    className="w-full transition-colors duration-200 cursor-pointer font-bold flex justify-center items-center mb-2"
                   >
                     <Plus className="w-5 h-5" /> Fetch More
                   </Button>
@@ -164,7 +164,7 @@ export default function ChatMenu({
                 <div className="flex justify-end">
                   <button
                     type="submit"
-                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-zinc-900 hover:bg-zinc-100 dark:text-zinc-50 dark:hover:bg-zinc-800"
+                    className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-foreground hover:bg-muted"
                   >
                     Save Note
                   </button>

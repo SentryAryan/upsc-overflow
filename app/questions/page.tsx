@@ -13,8 +13,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { toast } from "sonner";
 import QuestionCard from "@/components/Cards/QuestionCard";
 import SearchBar from "@/components/Forms/SearchBar";
-import { Spotlight } from "@/components/ui/spotlight";
-
 export default function QuestionsPage() {
   console.log("QuestionsPage.jsx");
   const sortByOptions = [
@@ -96,12 +94,11 @@ export default function QuestionsPage() {
     <div className="flex flex-col items-center w-full px-6 md:px-10 pt-12 md:pt-0 gap-4">
       {/* Title */}
       <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-card-foreground">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow">
           <Search className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground text-center"
         >
           Search results for "{questionQuery}"({questions.length})
         </h1>
@@ -130,10 +127,7 @@ export default function QuestionsPage() {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-8 w-full">
-          <Spotlight
-            className="-top-100 left-0 md:-top-60 md:left-60"
-            fill="#1c9cf0"
-          />
+          
           {questions.map((question: any) => (
             <QuestionCard key={question._id} question={question} />
           ))}

@@ -76,7 +76,7 @@ const HugeRTEFormField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="font-[900] group-hover:text-primary transition-all duration-300 ease-in-out">
+          <FormLabel className="font-bold group-hover:text-primary transition-all duration-300 ease-in-out">
             {label}
           </FormLabel>
           <FormControl>
@@ -110,7 +110,7 @@ const HugeRTEFormField = <T extends FieldValues>({
               {description}
             </p>
           )}
-          <FormMessage className="font-[900] transition-all duration-300 ease-in-out" />
+          <FormMessage className="font-bold transition-all duration-300 ease-in-out" />
         </FormItem>
       )}
     />

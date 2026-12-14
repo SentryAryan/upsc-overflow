@@ -33,7 +33,7 @@ export function SelectSubjectForTest({
     >
       <SelectTrigger
         className={cn(
-          "w-full cursor-pointer bg-background! font-[900]",
+          "w-full cursor-pointer bg-background! font-bold",
           isDarkMode ? "dark" : ""
         )}
       >
@@ -43,7 +43,7 @@ export function SelectSubjectForTest({
       {/* Applying dark class separately becuase radix portal is used inside SelectContent */}
       <SelectContent
         className={cn(
-          "w-full bg-background! font-[900]",
+          "w-full bg-background! font-bold",
           isDarkMode ? "dark" : ""
         )}
       >
@@ -59,10 +59,10 @@ export function SelectSubjectForTest({
               key={subject}
               value={subject}
               className={cn(
-                "cursor-pointer hover:scale-105 transition-all duration-300 ease-in-out font-[900] text-foreground!",
+                "cursor-pointer transition-colors duration-200 font-bold text-foreground!",
                 isDarkMode ? "dark" : "",
                 selectedSubject === subject
-                  ? "bg-muted shadow-lg text-primary! hover:bg-muted!"
+                  ? "bg-accent text-accent-foreground hover:bg-accent!"
                   : ""
               )}
             >

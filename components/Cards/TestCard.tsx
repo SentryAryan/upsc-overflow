@@ -75,7 +75,7 @@ const TestCard = ({ test }: TestCardProps) => {
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger
-              className="ml-2 text-sm px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border w-max flex justify-center items-center"
+              className="ml-2 text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono whitespace-nowrap cursor-pointer border border-border w-max flex justify-center items-center"
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -97,7 +97,7 @@ const TestCard = ({ test }: TestCardProps) => {
 
       {/* Test Questions Preview */}
       <div className="text-muted-foreground mb-4 line-clamp-3 flex-grow relative">
-        <div className="text-sm font-[900] mb-2">Questions Preview:</div>
+        <div className="text-sm font-bold mb-2">Questions Preview:</div>
         {test.questions ? (
           <div className="text-xs opacity-90">
             {test.questions
@@ -126,7 +126,7 @@ const TestCard = ({ test }: TestCardProps) => {
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger
-                  className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                  className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                   onClick={(e) => {
                     e.stopPropagation();
                     router.push(
@@ -152,7 +152,7 @@ const TestCard = ({ test }: TestCardProps) => {
           </div>
         )}
         {!test.subject && (
-          <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-secondary text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-[900]">
+          <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-muted text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-bold">
             <Book className="h-3 w-3 sm:h-4 sm:w-4" />
             No subject found
           </span>
@@ -160,15 +160,15 @@ const TestCard = ({ test }: TestCardProps) => {
       </div>
 
       {/* Card Footer */}
-      <div className="flex flex-wrap items-center justify-between pt-4 border-t border-secondary dark:border-border mt-auto gap-3 relative">
+      <div className="flex flex-wrap items-center justify-between pt-4 border-t border-border mt-auto gap-3 relative">
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-0 text-sm text-muted-foreground">
           <div className="flex items-center">
             <div className="w-7 h-7 bg-primary/20 rounded-full flex items-center justify-center mr-2">
               <Bot className="h-3 w-3 text-primary" />
             </div>
-            <span className="truncate font-[900]">AI Generated</span>
+            <span className="truncate font-bold">AI Generated</span>
           </div>
-          <span className="text-xs sm:text-sm opacity-75 ml-9 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-[900]">
+          <span className="text-xs sm:text-sm opacity-75 ml-9 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-bold">
             {createdAt}
           </span>
         </div>
@@ -177,9 +177,9 @@ const TestCard = ({ test }: TestCardProps) => {
           {metricsInfo.map((metric) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
+              className={`flex items-center ${metric.color} bg-muted px-2.5 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
             >
-              <metric.icon className="h-4 w-4 mr-1.5 font-[900]" />
+              <metric.icon className="h-4 w-4 mr-1.5 font-bold" />
               {metric.value}
             </span>
           ))}

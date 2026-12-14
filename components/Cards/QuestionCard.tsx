@@ -102,8 +102,8 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
     (question.likesAnswersComments?.dislikes || 0);
   const voteColor =
     voteCount >= 0
-      ? "text-green-600 dark:text-green-600"
-      : "text-red-600 dark:text-red-600";
+      ? "text-primary"
+      : "text-destructive";
 
   const metricsInfo: MetricsInfo[] = [
     {
@@ -155,7 +155,7 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger
-                className="kicker ml-2 px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-colors border border-primary/30"
+                className="kicker ml-2 px-2.5 py-1 rounded-md bg-accent text-accent-foreground whitespace-nowrap cursor-pointer border border-border"
                 onClick={(e) => {
                   e.stopPropagation();
                   router.push(`/subjects?subject=${question.subject}`);
@@ -190,7 +190,7 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
               <TooltipProvider key={index}>
                 <Tooltip>
                   <TooltipTrigger
-                    className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                    className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                     onClick={(e) => {
                       e.stopPropagation();
                       router.push(`/tags?tag=${encodeURIComponent(tag)}`);
@@ -213,14 +213,14 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
               </TooltipProvider>
             ))}
             {question.tags.length > 3 && (
-              <span className="text-xs text-muted-foreground px-2 py-1 font-[900]">
+              <span className="text-xs text-muted-foreground px-2 py-1 font-bold">
                 +{question.tags.length - 3} more
               </span>
             )}
           </div>
         )}
         {question.tags.length === 0 && (
-          <span className="inline-flex text-sm w-full justify-start items-center gap-2 bg-secondary text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-[900]">
+          <span className="inline-flex text-sm w-full justify-start items-center gap-2 bg-muted text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-bold">
             <Hash className="h-3 w-3 sm:h-4 sm:w-4" />
             No tags found
           </span>
@@ -228,7 +228,7 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
       </div>
 
       {/* Card Footer */}
-      <div className="flex flex-wrap items-center justify-between pt-4 border-t border-secondary dark:border-border mt-auto gap-3 relative">
+      <div className="flex flex-wrap items-center justify-between pt-4 border-t border-border mt-auto gap-3 relative">
         <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-0 text-sm text-muted-foreground">
           <div className="flex items-center">
             {askerImageUrl ? (
@@ -246,9 +246,9 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
                 </span>
               </div>
             )}
-            <span className="truncate font-[900]">{askerName}</span>
+            <span className="truncate font-bold">{askerName}</span>
           </div>
-          <span className="text-xs sm:text-sm opacity-75 ml-9 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-[900]">
+          <span className="text-xs sm:text-sm opacity-75 ml-9 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-bold">
             {createdAt}
           </span>
         </div>
@@ -257,9 +257,9 @@ const QuestionCard = ({ question }: { question: QuestionCardProps }) => {
           {metricsInfo.map((metric: MetricsInfo) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-2 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
+              className={`flex items-center ${metric.color} bg-muted px-2.5 py-1 rounded-full border border-border text-sm min-w-[50px] justify-center font-mono tabular-nums`}
             >
-              <metric.icon className="h-4 w-4 mr-1.5 font-[900]" />
+              <metric.icon className="h-4 w-4 mr-1.5 font-bold" />
               {metric.value}
             </span>
           ))}

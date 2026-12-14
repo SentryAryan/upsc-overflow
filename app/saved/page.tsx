@@ -6,7 +6,6 @@ import SortFilter from "@/components/Filters/SortFilter";
 import SubjectFilter from "@/components/Filters/SubjectFilter2";
 import SearchBar from "@/components/Forms/SearchBar";
 import PulsatingLoader from "@/components/Loaders/PulsatingLoader";
-import { Spotlight } from "@/components/ui/spotlight";
 import { QuestionType } from "@/db/models/question.model";
 import axios from "axios";
 import { Bookmark } from "lucide-react";
@@ -141,12 +140,11 @@ export default function SavedPage() {
     >
       {/* Title */}
       <div className="flex flex-col md:flex-row items-center justify-center gap-4 text-card-foreground">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow">
           <Bookmark className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground md:text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground md:text-center"
         >
           Saved Questions({questions.length})
         </h1>
@@ -178,10 +176,7 @@ export default function SavedPage() {
         </p>
       ) : (
         <div className="grid grid-cols-1 gap-8 w-full">
-          <Spotlight
-            className="-top-75 left-0 md:-top-40 md:left-60"
-            fill="#1c9cf0"
-          />
+          
           {questions.map((question: QuestionCardProps) => (
             <QuestionCard key={question._id} question={question} />
           ))}

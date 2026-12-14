@@ -105,7 +105,7 @@ const SortFilter: React.FC<SortFilterProps> = ({
       {sortOptions.map((option) => (
         <button
           key={option.value}
-          className={`px-3 py-1 rounded-full text-sm cursor-pointer font-[900] filter-shadow hover:shadow-none transition-all duration-300 hover:scale-90 animate-slide-up ${
+          className={`px-3 py-1 rounded-full text-sm cursor-pointer font-bold filter-shadow hover:shadow-none transition-all duration-300 animate-slide-up ${
             currentSortBy === option.value
               ? "bg-primary text-primary-foreground"
               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"

@@ -31,16 +31,16 @@ const InputFormField = <T extends FieldValues>({
       name={name}
       render={({ field }) => (
         <FormItem>
-          <FormLabel className="label font-[900] group-hover:text-primary transition-all duration-300 ease-in-out">{label}</FormLabel>
+          <FormLabel className="label font-bold group-hover:text-primary transition-all duration-300 ease-in-out">{label}</FormLabel>
           <FormControl>
             <Input
-              className="input bg-background! border-3 border-secondary dark:border-border shadow-lg dark:focus-visible:border-ring dark:focus-visible:ring-ring/50 dark:focus-visible:ring-[3px]"
+              className="input bg-background border border-input shadow-none dark:focus-visible:border-ring dark:focus-visible:ring-ring/50 dark:focus-visible:ring-[3px]"
               placeholder={placeholder}
               type={type}
               {...field}
             />
           </FormControl>
-          <FormMessage className="font-[900] transition-all duration-300 ease-in-out" />
+          <FormMessage className="font-bold transition-all duration-300 ease-in-out" />
         </FormItem>
       )}
     />

@@ -171,7 +171,7 @@ export default function SearchBar() {
             onFocus={handleFocus}
             onBlur={handleBlur}
             placeholder="Search questions, tags, or subjects..."
-            className="input pr-10 h-12 text-base shadow-md! dark:shadow-xs! border-mode focus:border-primary dark:focus:border-primary transition-all duration-200 bg-background! text-foreground placeholder:text-xs md:placeholder:text-base"
+            className="input pr-10 h-11 text-base shadow-none border border-border focus:border-ring transition-colors duration-200 bg-card text-foreground placeholder:text-xs md:placeholder:text-base"
           />
           <div
             className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer group"
@@ -181,9 +181,9 @@ export default function SearchBar() {
           </div>
 
           {isInstructionsVisible && (
-            <div className="absolute top-full left-0 right-0 mt-2 p-0 bg-background border border-primary rounded-lg shadow-xl z-20 max-h-[600px] overflow-hidden text-foreground">
+            <div className="absolute top-full left-0 right-0 mt-2 p-0 bg-background border border-border rounded-lg shadow-[var(--shadow-mode)] z-20 max-h-[600px] overflow-hidden text-foreground">
               {/* Search Tips */}
-              <div className="p-4 bg-background border-b border-primary">
+              <div className="p-4 bg-card border-b border-border">
                 <h3 className="font-semibold mb-3 text-foreground flex items-center">
                   <Search className="h-4 w-4 mr-2 text-foreground" />
                   Search Tips
@@ -214,15 +214,15 @@ export default function SearchBar() {
 
               {(suggestions.length > 0 || isLoading) && (
                 <div className="max-h-[450px] overflow-y-auto">
-                  <div className="p-4 border-b border-primary bg-background">
+                  <div className="p-4 border-b border-border bg-card">
                     <h3 className="font-semibold text-foreground flex items-center">
                       <MessageSquare className="h-4 w-4 mr-2 text-primary" />
                       Suggested Questions
                     </h3>
                   </div>
-                  <div className="divide-y divide-primary bg-background">
+                  <div className="divide-y divide-border bg-card">
                     {isLoading ? (
-                      <div className="p-6 flex items-center justify-center bg-background">
+                      <div className="p-6 flex items-center justify-center bg-card">
                         <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                         <span className="ml-3 text-muted-foreground">
                           Loading suggestions...
@@ -242,13 +242,13 @@ export default function SearchBar() {
                           (q.likesAnswersComments?.dislikes || 0);
                         const voteColor =
                           voteCount >= 0
-                            ? "text-green-600 dark:text-green-400"
-                            : "text-red-600 dark:text-red-400";
+                            ? "text-primary"
+                            : "text-destructive";
 
                         return (
                           <div
                             key={q._id}
-                            className="p-4 bg-background hover:bg-accent transition-all duration-200 cursor-pointer group border-b border-primary last:border-b-0 group"
+                            className="p-4 bg-card hover:bg-accent transition-colors duration-200 cursor-pointer group border-b border-border last:border-b-0"
                             onMouseDown={() => handleSuggestionClick(q._id)}
                           >
                             {/* Title and Subject */}
@@ -261,7 +261,7 @@ export default function SearchBar() {
                                 <TooltipProvider>
                                   <Tooltip>
                                     <TooltipTrigger
-                                      className="ml-2 text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border"
+                                      className="ml-2 text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono whitespace-nowrap cursor-pointer border border-border"
                                       onMouseDown={(e) => {
                                         e.stopPropagation();
                                         router.push(
@@ -316,7 +316,7 @@ export default function SearchBar() {
                                     <TooltipProvider key={index}>
                                       <Tooltip>
                                         <TooltipTrigger
-                                          className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-200 group-hover:filter-shadow hover:shadow-none font-[900] hover:scale-90"
+                                          className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors"
                                           onMouseDown={(e) => {
                                             e.stopPropagation();
                                             router.push(
@@ -358,26 +358,26 @@ export default function SearchBar() {
                             {/* Stats */}
                             <div className="flex items-center justify-start space-x-4 text-sm">
                               <span
-                                className={`font-[900] ${voteColor} flex items-center bg-secondary px-3 py-1.5 rounded-full group-hover:filter-shadow font-[900] hover:scale-90 transition-all duration-300`}
+                                className={`font-bold ${voteColor} flex items-center bg-secondary px-3 py-1.5 rounded-full group-hover:filter-shadow font-bold transition-all duration-300`}
                               >
                                 {voteCount >= 0 ? (
                                   <ArrowUp
                                     size={14}
-                                    className="mr-1 font-[900]"
+                                    className="mr-1 font-bold"
                                   />
                                 ) : (
                                   <ArrowDown
                                     size={14}
-                                    className="mr-1 font-[900]"
+                                    className="mr-1 font-bold"
                                   />
                                 )}
                                 {Math.abs(voteCount)}
                               </span>
-                              <span className="flex items-center text-secondary-foreground bg-secondary px-2 py-1 rounded-full group-hover:filter-shadow font-[900] hover:scale-90 transition-all duration-300">
+                              <span className="flex items-center text-foreground bg-muted px-2 py-1 rounded-full font-mono tabular-nums border border-border">
                                 <MessageSquare size={14} className="mr-1" />
                                 {q.likesAnswersComments?.answers || 0}
                               </span>
-                              <span className="flex items-center text-secondary-foreground bg-secondary px-2 py-1 rounded-full group-hover:filter-shadow font-[900] hover:scale-90 transition-all duration-300">
+                              <span className="flex items-center text-foreground bg-muted px-2 py-1 rounded-full font-mono tabular-nums border border-border">
                                 <MessageCircle size={14} className="mr-1" />
                                 {q.likesAnswersComments?.comments || 0}
                               </span>
@@ -393,7 +393,7 @@ export default function SearchBar() {
               {!isLoading &&
                 debouncedSearchTerm &&
                 suggestions.length === 0 && (
-                  <div className="p-8 text-center bg-background">
+                  <div className="p-8 text-center bg-card">
                     <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                       <Search className="h-8 w-8 text-muted-foreground" />
                     </div>

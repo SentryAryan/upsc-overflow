@@ -8,7 +8,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Spotlight } from "@/components/ui/spotlight";
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
 import Image from "next/image";
@@ -187,10 +186,7 @@ const Profile = ({ profileId }: ProfileProps) => {
         </div>
       ) : (
         <div className="w-full">
-          <Spotlight
-            className="-top-200 left-0 md:-top-40 md:left-60"
-            fill="#1c9cf0"
-          />
+          
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
               <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary card-shadow-no-hover">
@@ -203,15 +199,15 @@ const Profile = ({ profileId }: ProfileProps) => {
                 />
               </div>
               <div>
-                <h1 className="text-3xl md:text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-accent-foreground to-foreground">
+                <h1 className="text-3xl md:text-4xl font-bold text-foreground">
                   {fullName}
                 </h1>
-                <p className="text-muted-foreground text-sm mt-1 font-[900]">
+                <p className="text-muted-foreground text-sm mt-1 font-bold">
                   Overview of your activity and engagement
                 </p>
               </div>
             </div>
-            <Spotlight className="-top-160 left-0" fill="#1c9cf0" />
+            
           </div>
 
           {/* Metrics Grid */}
@@ -238,13 +234,13 @@ const Profile = ({ profileId }: ProfileProps) => {
               label="Upvotes"
               value={metrics.upvotes}
               Icon={ArrowUp}
-              accent="text-green-600 dark:text-green-600"
+              accent="text-primary"
             />
             <MetricCard
               label="Downvotes"
               value={metrics.downvotes}
               Icon={ArrowDown}
-              accent="text-red-600 dark:text-red-600"
+              accent="text-destructive"
             />
             <MetricCard
               label="Net Votes"
@@ -257,12 +253,12 @@ const Profile = ({ profileId }: ProfileProps) => {
           {/* Top Subjects & Tags */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-8">
             {/* Top Subjects */}
-            <div className="bg-background border-mode rounded-lg p-6 card-shadow-no-hover hover:scale-[0.99] transition-all duration-300 ease-in-out group">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-[var(--shadow-mode)] transition-all duration-300 ease-in-out group">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-card-foreground flex items-center gap-2">
                   <BookOpen className="h-5 w-5 text-primary" /> Top Subjects
                 </h2>
-                <Badge variant="secondary" className="font-[900]">
+                <Badge variant="secondary" className="font-bold">
                   {topSubjects.length}
                 </Badge>
               </div>
@@ -274,7 +270,7 @@ const Profile = ({ profileId }: ProfileProps) => {
                     <TooltipProvider key={subject}>
                       <Tooltip>
                         <TooltipTrigger
-                          className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                          className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                           onClick={(e) => {
                             e.stopPropagation();
                             router.push(`/subjects?subject=${subject}`);
@@ -299,12 +295,12 @@ const Profile = ({ profileId }: ProfileProps) => {
             </div>
 
             {/* Top Tags */}
-            <div className="bg-background border-mode rounded-lg p-6 card-shadow-no-hover hover:scale-[0.99] transition-all duration-300 ease-in-out group">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-[var(--shadow-mode)] transition-all duration-300 ease-in-out group">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-card-foreground flex items-center gap-2">
                   <Hash className="h-5 w-5 text-primary" /> Top Tags
                 </h2>
-                <Badge variant="secondary" className="font-[900]">
+                <Badge variant="secondary" className="font-bold">
                   {topTags.length}
                 </Badge>
               </div>
@@ -316,7 +312,7 @@ const Profile = ({ profileId }: ProfileProps) => {
                     <TooltipProvider key={tag}>
                       <Tooltip>
                         <TooltipTrigger
-                          className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                          className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                           onClick={(e) => {
                             e.stopPropagation();
                             router.push(`/tags?tag=${encodeURIComponent(tag)}`);
@@ -397,7 +393,7 @@ const Profile = ({ profileId }: ProfileProps) => {
 
           {/* Chart Placeholders */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-8">
-            <div className="bg-background border-mode rounded-lg p-6 card-shadow-no-hover">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-[var(--shadow-mode)]">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-card-foreground flex items-center gap-2">
                   <BarChart3 className="h-5 w-5 text-primary" /> Activity by
@@ -414,7 +410,7 @@ const Profile = ({ profileId }: ProfileProps) => {
               </div>
             </div>
 
-            <div className="bg-background border-mode rounded-lg p-6 card-shadow-no-hover">
+            <div className="bg-card border border-border rounded-lg p-6 shadow-[var(--shadow-mode)]">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold text-card-foreground flex items-center gap-2">
                   <TrendingUp className="h-5 w-5 text-primary" /> Engagement
@@ -448,7 +444,7 @@ function MetricCard({
   accent?: string;
 }) {
   return (
-    <div className="bg-background border-mode rounded-lg p-5 card-shadow-no-hover flex items-center justify-between animate-slide-up hover:scale-[0.99] transition-all duration-300 ease-in-out">
+    <div className="bg-card border border-border rounded-lg p-5 shadow-[var(--shadow-mode)] flex items-center justify-between animate-slide-up">
       <div>
         <p className="text-muted-foreground text-sm">{label}</p>
         <p className="text-3xl font-bold text-card-foreground mt-1">{value}</p>
@@ -473,7 +469,7 @@ function ActivityCard({
   onClickItem: (id: string) => void;
 }) {
   return (
-    <div className="bg-background border-mode rounded-lg p-6 card-shadow-no-hover">
+    <div className="bg-card border border-border rounded-lg p-6 shadow-[var(--shadow-mode)]">
       <h2 className="text-lg font-semibold text-card-foreground mb-4 flex items-center gap-2">
         {title}
       </h2>
@@ -484,18 +480,18 @@ function ActivityCard({
           {items.map((item, idx) => (
             <li
               key={idx}
-              className="flex flex-col sm:flex-row items-start justify-between gap-4 p-3 rounded-md border-mode shadow-2xl hover:scale-[0.99] transition-all duration-200 cursor-pointer"
+              className="flex flex-col sm:flex-row items-start justify-between gap-4 p-3 rounded-md border border-border bg-background shadow-[var(--shadow-mode)] transition-colors duration-200 cursor-pointer hover:border-ring/60"
               onClick={() => item.id && onClickItem(item.id)}
             >
               <div className="flex-1">
                 <p className="text-card-foreground font-medium line-clamp-1">
                   {item.primary}
                 </p>
-                <p className="text-muted-foreground text-xs mt-0.5 line-clamp-1 font-[900]">
+                <p className="text-muted-foreground text-xs mt-0.5 line-clamp-1 font-bold">
                   {item.secondary}
                 </p>
               </div>
-              <span className="text-muted-foreground text-xs whitespace-nowrap font-[900]">
+              <span className="text-muted-foreground text-xs whitespace-nowrap font-bold">
                 {item.date}
               </span>
             </li>
