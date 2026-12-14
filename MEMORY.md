@@ -1,8 +1,8 @@
 # Project Memory — UPSC Overflow
 
 - **Local path on Aryan's system:** `C:\Development\personal-projects\upsc-overflow`
-  (Windows machine. Agents on the Linux/Paperclip runtime cannot write there directly;
-  push changes to origin and Aryan pulls locally.)
+  (Windows machine `AryanDellG15`. Reachable via the Desktop Commander terminal
+  tools — agents can run git pull and file operations there directly.)
 - **Remote:** https://github.com/SentryAryan/upsc-overflow
 - **Design system (Mix, ARY-178/179):** A Editorial for reading screens, B Arena for
   practice screens (`/practice`, `/test*`, `/aiTest*`, `/allTests`), light + dark.
