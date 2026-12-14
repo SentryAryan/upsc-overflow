@@ -6,9 +6,6 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { dark, shadcn } from "@clerk/themes";
 import { GridBackground } from "../ui/grid-background";
 import { ConvexClientProvider } from "./ConvexClientProvider";
-import { Spotlight as SpotlightNew } from "../ui/spotlight-new";
-import { Spotlight } from "../ui/spotlight";
-import { VisualSpotlightShowcase } from "@/components/ui/hero-spotlight";
 import { usePathname } from "next/navigation";
 import { designForPathname } from "@/lib/design-scope";
 
@@ -30,12 +27,9 @@ export function ThemeWrapper({ children }: { children: React.ReactNode }) {
             isDarkMode ? "dark" : ""
           } overflow-x-hidden`}
         >
-          {/* <VisualSpotlightShowcase /> */}
-          {/* <SpotlightNew /> */}
-          {/* <Spotlight
-          className="-top-40 left-0 md:-top-20 md:left-60"
-          fill="white"
-        /> */}
+          {/* ARY-183: unused spotlight imports removed — they pulled `ogl`
+              (hero-spotlight) and motion spotlight code into every page's
+              bundle even though they were never rendered. */}
           <GridBackground />
           {children}
         </div>

@@ -1,10 +1,41 @@
 "use client";
 
-import { AnswerFormTA } from "@/components/Forms/AnswerFormTA";
-import { CommentFormTA } from "@/components/Forms/CommentFormTA";
-import { UpdateAnswerForm } from "@/components/Forms/UpdateAnswerForm";
-import { UpdateCommentForm } from "@/components/Forms/UpdateCommentForm";
-import { UpdateQuestionForm } from "@/components/Forms/UpdateQuestionForm";
+import dynamic from "next/dynamic";
+
+// ARY-183 item 7: answer/comment/edit forms (and the HugeRTE editor they
+// wrap) only matter after user interaction, so lazy-load them instead of
+// shipping them in the question page's initial bundle.
+const AnswerFormTA = dynamic(
+  () =>
+    import("@/components/Forms/AnswerFormTA").then((m) => m.AnswerFormTA),
+  { ssr: false }
+);
+const CommentFormTA = dynamic(
+  () =>
+    import("@/components/Forms/CommentFormTA").then((m) => m.CommentFormTA),
+  { ssr: false }
+);
+const UpdateAnswerForm = dynamic(
+  () =>
+    import("@/components/Forms/UpdateAnswerForm").then(
+      (m) => m.UpdateAnswerForm
+    ),
+  { ssr: false }
+);
+const UpdateCommentForm = dynamic(
+  () =>
+    import("@/components/Forms/UpdateCommentForm").then(
+      (m) => m.UpdateCommentForm
+    ),
+  { ssr: false }
+);
+const UpdateQuestionForm = dynamic(
+  () =>
+    import("@/components/Forms/UpdateQuestionForm").then(
+      (m) => m.UpdateQuestionForm
+    ),
+  { ssr: false }
+);
 import PulsatingLoader from "@/components/Loaders/PulsatingLoader";
 import { AnswerTypeSchema } from "@/db/models/answer.model";
 import { QuestionType } from "@/db/models/question.model";
@@ -148,14 +179,21 @@ const QuestionPage = () => {
   const getQuestionById = async (questionId: string) => {
     try {
       setIsLoading(true);
+      // ARY-183: question + its direct comments now arrive in one response
+      // (comments fetched in parallel server-side). Fall back to the
+      // separate comments endpoint (in parallel) if an older API response
+      // has no embedded questionComments.
       const response = await axios.get(
         `/api/questions/getQuestionById?questionId=${questionId}`
       );
-      const questionCommentsResponse = await axios.get(
-        `/api/comments/getAllByQuestionId?questionId=${questionId}`
-      );
-      setQuestionComments(questionCommentsResponse.data.data.comments);
-      console.log("This is the question", response.data.data);
+      if (Array.isArray(response.data.data?.questionComments)) {
+        setQuestionComments(response.data.data.questionComments);
+      } else {
+        const questionCommentsResponse = await axios.get(
+          `/api/comments/getAllByQuestionId?questionId=${questionId}`
+        );
+        setQuestionComments(questionCommentsResponse.data.data.comments);
+      }
       setQuestion(response.data.data);
 
       const answersData = response.data.data.answersWithCommentsAndUsers || [];

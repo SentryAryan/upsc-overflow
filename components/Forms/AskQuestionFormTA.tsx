@@ -15,9 +15,10 @@ import InputFormField from "./InputFormField";
 import SelectFormField from "./SelectFormField";
 import TagsInput from "./TagsInput";
 import TextAreaFormField from "./TextAreaFormField";
-import TiptapFormField from "./TiptapFormField";
 import HugeRTEFormField from "./HugeRTEFormField2";
-import TinyMCEFormField from "./TinyMCEFormField";
+// ARY-183: TiptapFormField / TinyMCEFormField imports removed — they were
+// only referenced from commented-out JSX but still pulled all @tiptap/*
+// extensions and @tinymce/tinymce-react into the ask-question bundle.
 import { RootState } from "../../lib/redux/store";
 import { queryClient } from "@/lib/tanstack-react-query/query-client";
 

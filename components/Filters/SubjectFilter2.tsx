@@ -1,3 +1,5 @@
+"use client";
+
 // components/Filters/SubjectFilter.tsx
 import React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
