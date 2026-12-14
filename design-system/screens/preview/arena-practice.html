@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Practice (/practice) - Arena</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Practice (/practice) — CURRENT (dev demo)</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,26 +181,26 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ar"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="on">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="pagehead"><p class="kicker">Practice arena</p><h1>12 questions. 9 minutes. Beat yesterday.</h1>
-<p class="lede">Timed sprints by subject, mocks every Saturday, and an error log that feeds tomorrow's set. Volt marks what you have already earned - blue is what you do next.</p>
-<div class="statgrid">
-<div class="stat"><div class="n">12<span style="font-size:16px;color:var(--primary)">D</span></div><div class="l">Streak</div><div class="d">72% of today's target</div></div>
-<div class="stat"><div class="n">87%</div><div class="l">Last sprint accuracy</div><div class="d">GS-II · 25 Qs</div></div>
-<div class="stat"><div class="n">#07</div><div class="l">Weekly rank</div><div class="d">Out of 4,218 aspirants</div></div>
-<div class="stat"><div class="n">1,842</div><div class="l">Questions solved</div><div class="d">+64 this week</div></div></div></div>
-<div class="grid2"><section class="card"><p class="kicker">Today's sprint</p><h3>Daily 25 - Polity sprint</h3>
-<p class="panelnote">25 questions · 18 minutes · GS-II · timed, no pausing. Error log auto-filled after.</p>
-<div class="bar blue" style="margin:10px 0"><i style="width:72%"></i></div><p class="panelsub">72% OF TODAY'S TARGET · 6 QUESTIONS LEFT</p>
-<div class="btnrow"><button class="btn primary">Start sprint →</button><button class="btn outline">View error log</button></div></section>
-<section class="card"><p class="kicker">This week</p><h3>Saturday grand mock</h3>
-<p class="panelnote">Full GS-I + GS-II · 100 questions · rank published Sunday 8 AM.</p>
-<div class="btnrow"><span class="metrics"><span>Sat 10:00 AM</span><span>1,204 registered</span></span></div>
-<div class="btnrow"><button class="btn outline">Register</button><button class="btn ghost">Past papers</button></div></section></div>
-<div class="grid3" style="margin-top:14px">
-<div class="card"><p class="kicker">Subject sprint</p><h3>Economy rapid-fire</h3><p class="excerpt">15 questions, 10 minutes. RBI + budget data.</p><button class="btn outline">Start · 15 Qs</button></div>
-<div class="card"><p class="kicker">Subject sprint</p><h3>Geography maps</h3><p class="excerpt">20 questions, 15 minutes. Rivers, passes, NP.</p><button class="btn outline">Start · 20 Qs</button></div>
-<div class="card"><p class="kicker">Revision</p><h3>Error-log replay</h3><p class="excerpt">Your 31 missed questions, re-shuffled.</p><button class="btn primary">Replay mistakes</button></div></div></main><div class="scopefoot"><span>/practice</span><span>Arena accent · design preview · no app code changed</span></div></div>
+<body><div class="scope-ar"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="on">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:760px"><div style="padding-top:22px">
+<p class="cnote"><b>Current implementation —</b> app/practice/page.tsx is a developer demo, not a practice hub: it holds propA/propB/propC state, renders &lt;TestComponent propA propB /&gt; (components/test/TestComponen.tsx prints “TestComponent {propA} {propB}”), and one Button that increments propC — which is not passed to the test component. No streak, accuracy, rank or sprints exist here — see future-practice-hub.</p>
+<div class="stubbox" style="min-height:260px"><div style="text-align:center">
+<div style="font-size:18px;margin-bottom:18px">TestComponent&nbsp;&nbsp;</div>
+<button class="btn outline">Change The prop which is not passed to the test component</button>
+<p class="panelsub" style="margin-top:14px">CENTERED COLUMN · MIN-H-SCREEN · LIVE STATE DEMO ONLY</p></div></div>
+</div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/practice · current screen (dev demo)</span><span>Arena accent · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

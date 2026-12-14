@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dashboard (/dashboard) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Dashboard (/dashboard) — CURRENT (= Profile)</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,19 +181,45 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><div class="withside"><aside class="sidebar"><a href="#" class="">⌂ Home</a><a href="#" class="">≡ Questions</a><a href="#" class="">⬔ Saved</a><a href="#" class="on">▦ Dashboard</a><a href="#" class="">○ Profile</a><a href="#" class="">⚙ Settings</a><div class="sfoot"><a href="#">◎ Help &amp; shortcuts</a><a href="#">Sign out</a></div></aside><main><div class="pagehead" style="padding-top:6px"><p class="kicker">Dashboard · Aryan S.</p><h1 style="font-size:34px">Today's paper, at a glance.</h1></div>
-<div class="statgrid">
-<div class="stat"><div class="n">112</div><div class="l">Days to Prelims</div><div class="d">Target: daily 25 questions</div></div>
-<div class="stat"><div class="n">12d</div><div class="l">Revision streak</div><div class="d">Best: 41 days</div></div>
-<div class="stat"><div class="n">68%</div><div class="l">This week's plan</div><div class="d">Polity + Economy</div></div>
-<div class="stat"><div class="n">37</div><div class="l">Saved to revise</div><div class="d">Clear 1 a day</div></div></div>
-<div class="layout" style="padding-top:0"><section class="card"><h3>This week's reading</h3><ul class="list">
-<li><span>GS-II mock debrief - federalism gaps</span><b>Sat</b></li>
-<li><span>Polity error log #4 review</span><b>Sun</b></li>
-<li><span>Geography diagram drill (Friday set)</span><b>Fri</b></li></ul>
-<div class="btnrow"><button class="btn primary">Open practice</button><button class="btn outline">Review saved</button></div></section>
-<aside class="rail"><section class="panel"><h4>Continue reading</h4><p class="panelnote">Article 368 exceptions thread - accepted answer unread marking resolved.</p><button class="btn outline" style="width:100%;justify-content:center">Resume thread</button></section></aside></div></main></div><div class="scopefoot"><span>/dashboard</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="on">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:1020px"><p class="cnote"><b>Current implementation —</b> app/dashboard/page.tsx renders only &lt;Profile /&gt; (components/Profile/Profile.tsx, signed-in user, no props) — so /dashboard today IS the Profile screen above. The separate stats dashboard from ARY-180 (days-to-prelims, streak, weekly plan) is kept as future-dashboard-stats.</p>
+<div class="anshead" style="margin:10px 0 4px"><span class="avatar" style="width:52px;height:52px;font-size:17px">AS</span>
+<span><span style="font-family:var(--font-display);font-size:30px;font-weight:650">Aryan Srivastava</span><br>
+<span style="color:var(--muted-foreground);font-size:14px">Overview of your activity and engagement</span></span></div>
+<div class="statgrid" style="grid-template-columns:repeat(3,1fr);margin-top:16px">
+<div class="stat"><div class="n">48</div><div class="l">Questions</div></div>
+<div class="stat"><div class="n">212</div><div class="l">Answers</div></div>
+<div class="stat"><div class="n">64</div><div class="l">Comments</div></div>
+<div class="stat"><div class="n">1,204</div><div class="l">Upvotes</div></div>
+<div class="stat"><div class="n">37</div><div class="l">Downvotes</div></div>
+<div class="stat"><div class="n">1,167</div><div class="l">Net Votes</div></div></div>
+<div class="grid2">
+<section class="card"><h3>▤ Top Subjects <span class="flag2" style="margin-left:6px">2</span></h3>
+<div class="tags" style="margin-top:8px"><span>Indian Polity(31)</span><span>Geography(17)</span></div>
+<p class="panelsub">CHIP CLICK → /subjects?subject=…</p></section>
+<section class="card"><h3># Top Tags <span class="flag2" style="margin-left:6px">3</span></h3>
+<div class="tags" style="margin-top:8px"><span>#gs2(22)</span><span>#federalism(9)</span><span>#prelims(8)</span></div>
+<p class="panelsub">CHIP CLICK → /tags?tag=…</p></section></div>
+<div class="grid3" style="margin-top:14px">
+<section class="card"><h3>Recent Questions</h3><ul class="list"><li><span>Structuring cooperative federalism answers<br><small style="color:var(--muted-foreground)">Polity</small></span><b>Jan 14, 2026</b></li><li><span>Article 368 vs ordinary law?<br><small style="color:var(--muted-foreground)">Polity</small></span><b>Jan 12, 2026</b></li></ul></section>
+<section class="card"><h3>Recent Answers</h3><ul class="list"><li><span>Ordinary law needs a simple majority; Article 368 needs the special majority…<br><small style="color:var(--muted-foreground)">Answer</small></span><b>Jan 15, 2026</b></li></ul></section>
+<section class="card"><h3>Recent Comments</h3><ul class="list"><li><span>Add the 101st Amendment weighted-vote detail here…<br><small style="color:var(--muted-foreground)">Comment</small></span><b>Jan 15, 2026</b></li></ul></section>
+</div>
+<div class="grid2" style="margin-top:14px">
+<section class="card"><h3>Activity by Month</h3><div class="stubbox" style="min-height:90px">Coming soon</div></section>
+<section class="card"><h3>Engagement Breakdown</h3><div class="stubbox" style="min-height:90px">Coming soon</div></section></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/dashboard · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

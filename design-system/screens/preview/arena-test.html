@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Test (/test) - Arena</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Test (/test) — CURRENT (AI Test Generator)</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,26 +181,43 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ar"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="on">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="pagehead"><p class="kicker">Test runner · Daily 25</p>
-<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><h1 style="font-size:34px;margin:0">Polity sprint - question 14/25</h1>
-<span class="metrics" style="margin-left:auto"><span class="tnum" style="font-size:15px;padding:9px 16px">⏱ 07:42 left</span></span></div>
-<div class="bar blue" style="margin-top:14px"><i style="width:56%"></i></div></div>
-<div class="layout" style="padding-top:0"><section>
-<div class="qmeta"><span class="subj">GS-II · Polity</span><span class="flag">-1.0 negative</span><span class="time">Q14 · 0.8 min avg</span></div>
-<h2 style="font-family:var(--font-display);font-size:23px;line-height:1.35;margin:0 0 16px">Which of the following are NOT deemed amendments under Article 368?</h2>
-<button class="opt picked"><span class="k">A</span><span>1 and 2 only - Laws under Articles 2-4 and 169</span></button>
-<button class="opt"><span class="k">B</span><span>2 and 4 only - State reorganisation laws</span></button>
-<button class="opt"><span class="k">C</span><span>1, 3 and 4 - Including the 42nd Amendment</span></button>
-<button class="opt"><span class="k">D</span><span>None - all laws touching the Constitution use 368</span></button>
-<div class="btnrow"><button class="btn outline">← Previous</button><button class="btn primary">Save &amp; next →</button><button class="btn ghost">Mark for review</button><button class="btn danger" style="margin-left:auto">Submit test</button></div></section>
-<aside class="rail"><section class="panel"><h4>Question palette</h4><div class="palette">
-<button class="done">1</button><button class="done">2</button><button class="done">3</button><button>4</button><button class="done">5</button>
-<button>6</button><button class="done">7</button><button class="done">8</button><button>9</button><button class="done">10</button>
-<button class="done">11</button><button>12</button><button class="done">13</button><button class="now">14</button><button>15</button>
-<button>16</button><button>17</button><button>18</button><button>19</button><button>20</button></div>
-<p class="panelsub">13 ANSWERED · 7 LEFT · BLUE = ANSWERED · OUTLINE = CURRENT</p></section>
-<section class="panel"><h4>Live accuracy</h4><div class="bignum" style="font-size:36px">87%</div><p class="panelnote">Last sprint. This test counts once submitted.</p></section></aside></div></main><div class="scopefoot"><span>/test</span><span>Arena accent · design preview · no app code changed</span></div></div>
+<body><div class="scope-ar"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="on">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:820px"><div style="padding-top:22px">
+<div class="listhead"><span class="pageicon">🧠</span><h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin:0">AI Test Generator</h1></div>
+<p class="cnote"><b>Current implementation —</b> app/test/page.tsx: “AI Test Generator” — SelectSubjectForTest + SelectModelForm, “Generate Test Questions” streams 5 questions (useChat), then GiveAnswersForm collects 5 text answers and submits for an AI review. There is no timer, MCQ options or question palette today — the timed runner is kept as future-test-runner.</p>
+<section class="card" style="margin-top:16px">
+<p class="field" style="margin-bottom:4px"><span>Select Subject</span></p>
+<label class="field"><select><option>Indian Polity</option><option>Modern History</option><option>Geography</option><option>Economy</option></select></label>
+<p class="field" style="margin-bottom:4px"><span>Select Model</span></p>
+<label class="field"><select><option>TNG: DeepSeek R1T2 Chimera (free)</option><option>Google: Gemini 2.5 Pro</option><option>xAI: Grok 4 Fast (free)</option><option>NVIDIA: Nemotron Nano 9B V2 (free)</option><option>Z.AI: GLM 4.5 Air (free)</option></select></label>
+<div class="btnrow"><button class="btn outline">Generate Test Questions</button><span class="panelsub" style="align-self:center">GENERATING… WHILE STREAMING</span></div>
+<p class="panelsub">STEP 1 — BEFORE GENERATION (SUBJECT + MODEL SELECTS, GENERATE BUTTON)</p></section>
+<section class="card" style="margin-top:14px">
+<p class="kicker">Generated Questions</p>
+<div class="opt"><span class="k">1</span><span>Which of the following are NOT deemed amendments under Article 368?</span></div>
+<div class="opt"><span class="k">2</span><span>Consider the GST Council voting weights. Which statements are correct?</span></div>
+<p class="panelsub">STEP 2 — AFTER GENERATION (STREAMED QUESTIONS, THEN ANSWER TEXTAREAS)</p>
+<h3 style="margin-top:16px;text-align:center">Your Answers</h3>
+<label class="field"><span>Answer 1</span><textarea rows="2" placeholder="Enter your answer 1"></textarea></label>
+<label class="field"><span>Answer 2</span><textarea rows="2" placeholder="Enter your answer 2"></textarea></label>
+<label class="field"><span>Answer 3</span><textarea rows="2" placeholder="Enter your answer 3"></textarea></label>
+<label class="field"><span>Answer 4</span><textarea rows="2" placeholder="Enter your answer 4"></textarea></label>
+<label class="field"><span>Answer 5</span><textarea rows="2" placeholder="Enter your answer 5"></textarea></label>
+<div class="btnrow"><button class="btn outline">Submit</button></div>
+<p class="panelsub">GIVEANSWERSFORM — 5 TEXT ANSWERS (MAX 500 CHARS EACH) → SUBMIT GENERATES AI REVIEW</p></section>
+</div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/test · current screen</span><span>Arena accent · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Question detail (/question/[questionId]) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Question detail (/question/[questionId]) — CURRENT</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,22 +181,40 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="on">Questions</a><a href="#" class="">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><section class="detail"><p class="kicker">Question thread · Polity</p>
-<h2>Distinguish between a constitutional amendment under Article 368 and an ordinary law - with exceptions.</h2>
-<div class="qfoot" style="border-top:0;padding-top:0;margin-bottom:14px"><span class="byline"><span class="avatar sm">PM</span><b>Priya Mehta</b><span>· Jan 14, 2026</span></span>
-<span class="metrics"><span>▲ 212</span><span>▣ 9 answers</span><span>◔ 64</span></span></div>
-<p class="excerpt" style="font-size:15.5px">Syllabus: GS-II, Indian Constitution. What exactly changes in procedure - and which ordinary laws look like amendments but are not, under Articles 2-4, 169 and 239A?</p>
-<div class="tags"><span>#gs2</span><span>#constitution</span><span>#article-368</span></div></section>
-<div style="height:16px"></div>
-<section class="detail"><div class="answer accepted"><div class="anshead"><span class="avatar sm">PM</span><b>Priya Mehta</b><span class="mono">· 212 votes</span><span class="acceptedlabel">✓ Accepted</span></div>
-<p><b>Ordinary law</b> is made under the relevant legislative entry (Article 246 with the Seventh Schedule) and needs a simple majority. <b>Article 368</b> amendments change the Constitution itself, need the special majority in each House, and mostly escape Article 13 review (<i>Kesavananda Bharati</i>).</p>
-<p>Three exceptions rank high in mains: <b>(1)</b> laws under Articles 2-4, 169, 239A are <i>not</i> deemed amendments under 368; <b>(2)</b> state ratification is needed for the federal provisions in the proviso; <b>(3)</b> the basic-structure limit applies only to 368 amendments.</p>
-<p style="color:var(--muted-foreground);font-style:italic">Topper tip: close with Minerva Mills / I.R. Coelho as the "so what" - examiners reward the limit, not just the procedure.</p></div>
-<div class="answer"><div class="anshead"><span class="avatar sm alt">RK</span><b>Rohan Khanna</b><span class="mono">· 96 votes</span></div>
-<p>Short version for prelims: 368 = special majority + President's assent + basic-structure review. Ordinary law = entry + simple majority + Part III review. The 24th Amendment (1971) is the pivot - it expressly empowered Parliament to amend, overriding <i>Golaknath</i>.</p></div>
-<div class="field"><span>Your answer <small>(cite a provision or a case - copy-paste opinions get downvoted)</small></span><textarea rows="3">Add the amendment date + the case...</textarea></div>
-<div class="btnrow"><button class="btn primary">Post answer</button><button class="btn outline">Save draft</button></div></section></main><div class="scopefoot"><span>/question/[questionId]</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="on">Home</a><a href="#" class="">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:880px"><div style="padding-top:22px">
+<div class="listhead"><span class="pageicon">?</span><h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin:0">Question Details</h1></div>
+<p class="cnote"><b>Current implementation —</b> app/question/[questionId]/page.tsx (1,734 lines): question card with save (bookmark), author-only edit/delete, subject + tags, asker byline and like/dislike/answer/comment metrics; answers with vote arrows and nested comments (authors can edit/delete); “Your Answer” expands AnswerFormTA via “Give Answer”. There is no accepted-answer concept in current code — see future-question-detail.</p>
+<section class="detail" style="margin-top:18px">
+<div class="anshead"><span class="subj">Indian Polity</span><span class="end" style="margin-left:auto"><button class="btn ghost" title="Save">🔖 Saved</button><button class="btn ghost" title="Edit question (author)">✎</button><button class="btn ghost" title="Delete question (author)">🗑</button></span></div>
+<h2 style="margin-top:6px">How should I structure a mains answer on cooperative federalism with current examples?</h2>
+<p class="excerpt" style="font-size:15px">I keep writing generic GS-II points and scoring 6–7. Constitutional provisions first, then a recent GST Council example, then the Finance Commission as corrective?</p>
+<div class="tags"><span>#gs2</span><span>#federalism</span><span>#answer-writing</span></div>
+<div class="qfoot"><span class="byline"><span class="avatar sm">PM</span><b>Priya Mehta</b><span>· Jan 14, 2026</span></span>
+<span class="metrics"><span>▲ 48</span><span>▣ 12 answers</span><span>◔ 31 comments</span></span></div></section>
+<div style="height:14px"></div><section class="detail">
+<div class="answer"><div class="anshead"><span class="avatar sm">PM</span><b>Priya Mehta</b><span class="mono">· Jan 15, 2026</span>
+<span class="end" style="margin-left:auto"><span class="metrics"><span>▲ 212</span><span>▼</span></span></span></div>
+<p><b>Ordinary law</b> is made under the relevant legislative entry (Article 246 with the Seventh Schedule) and needs a simple majority. <b>Article 368</b> amendments change the Constitution itself and need the special majority in each House.</p>
+<p style="color:var(--muted-foreground)"><span class="mono" style="font-size:12px">◔ 18 comments</span> · “Add Minerva Mills as the closing limit…” — Rohan Khanna</p></div>
+<div class="answer"><div class="anshead"><span class="avatar sm alt">RK</span><b>Rohan Khanna</b><span class="mono">· Jan 15, 2026</span>
+<span class="end" style="margin-left:auto"><span class="metrics"><span>▲ 96</span><span>▼</span></span></span></div>
+<p>Short version for prelims: 368 = special majority + assent + basic-structure review. Ordinary law = entry + simple majority + Part III review.</p></div>
+<div class="btnrow"><button class="btn outline">Your Answer</button><button class="btn primary">Give Answer</button></div>
+<p class="panelsub">EXPANDED STATE SHOWS ANSWERFORMTA (RICH TEXT) + POST BUTTON · “No answers yet. Be the first to answer!” WHEN EMPTY</p>
+</section></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/question/[questionId] · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

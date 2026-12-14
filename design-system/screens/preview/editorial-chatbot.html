@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chatbot (/chatbot) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Chatbot (/chatbot) — CURRENT (demo route)</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,16 +181,27 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="on">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="layout" style="padding-top:26px"><section class="card">
-<p class="kicker">UPSC assistant · embedded panel</p><h3 style="margin-bottom:10px">Same assistant, right where you study.</h3>
-<div class="thread">
-<div class="bubble"><span class="who">ASSISTANT</span>Stuck mid-answer? Paste your paragraph and I'll mark structure, gaps and one stronger example.</div>
-<div class="bubble me"><span class="who">YOU</span>[paragraph pasted] Is the conclusion too generic?</div>
-<div class="bubble"><span class="who">ASSISTANT</span>Yes - it restates the intro. Swap in a forward pointer: "The test for 2026 is whether GST Council practice matches its constitutional design."</div>
-</div><div class="composer"><input placeholder="Paste a paragraph for review..." aria-label="Chatbot message"><button class="btn primary">Send</button></div></section>
-<aside class="rail"><section class="panel"><h4>While you write</h4><p class="panelnote">The chatbot panel stays docked next to question pages in the app - this preview shows it as the full /chatbot route.</p>
-<div class="alert ok" style="padding:10px 13px;border-radius:var(--r-md);border:1px solid;font-size:13px;font-weight:600;color:var(--ok-fg);background:var(--ok-bg);border-color:var(--ok-bd)">✓ Draft reviewed - structure marked.</div></section></aside></div></main><div class="scopefoot"><span>/chatbot</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="on">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:820px"><div style="padding-top:22px">
+<div class="listhead"><span class="pageicon">✦</span><h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin:0">Chatbot</h1></div>
+<p class="cnote"><b>Current implementation —</b> app/chatbot/page.tsx (ChatBotDemo): standalone demo route — ai-elements Conversation with sources/reasoning blocks and copy/refresh actions, PromptInput with attachments, model select (models imported from app/chat), web-search toggle and submit. It is not a docked panel next to question pages — see future-chatbot-panel.</p>
+<section class="card"><div class="thread" style="max-width:none">
+<div class="bubble"><span class="who">ASSISTANT · REASONING ▾</span>Your conclusion restates the intro. Swap in a forward pointer tied to GST Council practice…<br><span style="color:var(--muted-foreground);font-size:12.5px">Sources: Article 279A · 101st Amendment</span></div>
+<div class="bubble me"><span class="who">YOU</span>Is the conclusion too generic? [paragraph pasted]</div>
+<div class="bubble"><span class="who">ASSISTANT</span>Yes — restructure it as: intro hook → provisions → one GST dispute → Finance Commission corrective.<br><span style="color:var(--muted-foreground);font-size:12.5px">⧉ Copy · ↻ Refresh</span></div></div>
+<div class="composer" style="max-width:none"><button class="btn ghost" title="Add attachments">＋</button><input placeholder="Message the assistant…" aria-label="Chatbot message"><button class="btn ghost">🌐 Web search</button><select aria-label="Model"><option>Gemini 2.5 Pro</option><option>Grok 4 Fast (free)</option></select><button class="btn primary">Submit ↑</button></div></section></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/chatbot · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

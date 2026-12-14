@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ask a question (/ask-question) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Ask a question (/ask-question) — CURRENT</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,18 +181,31 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="on">Questions</a><a href="#" class="">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="pagehead"><p class="kicker">Ask the community</p><h1>Ask a question worth answering.</h1>
-<p class="lede">Specific titles get replies in hours. "Polity doubt" gets silence. Show your attempt, name the syllabus area, and pick tags toppers use.</p></div>
-<div class="layout"><section class="card">
-<label class="field"><span>Title <small>(be specific - "How do I..." beats "Polity doubt")</small></span><input value="Difference between Article 368 and ordinary law?"></label>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="on">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:760px"><div style="padding-top:22px">
+<div class="listhead"><span class="pageicon">?</span><h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin:0">Ask Question</h1></div>
+<p class="lede" style="text-align:center;margin:8px auto 20px">Share your question with the community and get expert answers</p>
+<p class="cnote"><b>Current implementation —</b> app/ask-question/page.tsx + components/Forms/AskQuestionFormTA.tsx: single form only — Question (title), Question Description (rich-text editor; text, media, table or code required), Subject, TagsInput, Submit. No guidelines rail or similar-questions rail today — see future-ask-question.</p>
+<section class="card">
+<label class="field"><span>Question</span><input value="Difference between Article 368 and ordinary law?" placeholder="Enter your question"></label>
+<label class="field"><span>Question Description</span><textarea rows="6">I have read the basic-structure chapter twice but…
+
+My attempt: an amendment changes the Constitution; an ordinary law does not. Where does the 42nd Amendment fit?</textarea></label>
 <label class="field"><span>Subject</span><select><option>Indian Polity</option><option>Modern History</option><option>Geography</option><option>Economy</option></select></label>
-<label class="field"><span>Details <small>(what you tried, where you got stuck)</small></span><textarea rows="5">I have read the basic-structure chapter twice but...&#10;&#10;My attempt: an amendment changes the Constitution; an ordinary law does not. Where does the 42nd Amendment fit?</textarea></label>
-<label class="field"><span>Tags <small>(up to 5, comma separated)</small></span><input value="gs2, constitution, article-368"></label>
-<div class="alerts"><p class="alert warn">! You have 2 unsaved edits in this draft.</p></div>
-<div class="btnrow"><button class="btn primary">Post question</button><button class="btn outline">Save draft</button><button class="btn ghost">Cancel</button></div></section>
-<aside class="rail"><section class="panel"><h4>Before you post</h4><ul class="list"><li><span>✓ Title names the concept</span></li><li><span>✓ Attempt shown, not just the question</span></li><li><span>✓ One subject, max 5 tags</span></li><li><span>No PYQ dumps without your analysis</span></li></ul></section>
-<section class="panel"><h4>Similar questions</h4><p class="panelnote"><b style="color:var(--foreground)">"Article 368 vs ordinary law - exceptions?"</b> - 9 answers, accepted answer exists.</p><button class="btn outline">Review before posting</button></section></aside></div></main><div class="scopefoot"><span>/ask-question</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<label class="field"><span>Tags</span><input value="gs2, constitution, article-368" placeholder="Add tags…"></label>
+<div class="btnrow"><button class="btn primary">Submit</button></div></section></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/ask-question · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

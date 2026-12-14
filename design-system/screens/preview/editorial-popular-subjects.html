@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Popular subjects (/popular-subjects) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Popular subjects (/popular-subjects) — CURRENT</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,15 +181,28 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="">Practice</a><a href="#" class="on">Subjects</a><a href="#" class="">Community</a><a href="#" class="">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="pagehead"><p class="kicker">Popular subjects</p><h1>Where the community is working now.</h1>
-<p class="lede">Ranked by questions + answers this month. Popularity is a hint, not a syllabus - check your error log first.</p></div>
-<section class="card" style="padding:6px 18px">
-<div class="rowline" style="border:0"><span class="bignum" style="font-size:24px">01</span><span><span class="t">Indian Polity</span><br><span class="s">GS-II · Constitution, governance, social justice</span></span><span class="end"><span class="metrics"><span>▲ 1,204 questions</span><span>6,310 answers</span></span></span></div>
-<div class="rowline" style="border:0"><span class="bignum" style="font-size:24px">02</span><span><span class="t">Modern History</span><br><span class="s">GS-I · Freedom struggle to 1947 and after</span></span><span class="end"><span class="metrics"><span>986 questions</span><span>4,902 answers</span></span></span></div>
-<div class="rowline" style="border:0"><span class="bignum" style="font-size:24px">03</span><span><span class="t">Geography</span><br><span class="s">GS-I/III · Physical + Indian geography diagrams</span></span><span class="end"><span class="metrics"><span>873 questions</span><span>3,377 answers</span></span></span></div>
-<div class="rowline" style="border:0"><span class="bignum" style="font-size:24px">04</span><span><span class="t">Economy</span><br><span class="s">GS-III · RBI, budgets, agriculture data</span></span><span class="end"><span class="metrics"><span>761 questions</span><span>2,940 answers</span></span></span></div>
-<div class="rowline" style="border:0"><span class="bignum" style="font-size:24px">05</span><span><span class="t">Environment</span><br><span class="s">GS-III · Acts, conventions, protected areas</span></span><span class="end"><span class="metrics"><span>642 questions</span><span>2,208 answers</span></span></span></div></section></main><div class="scopefoot"><span>/popular-subjects</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="on">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell" style="max-width:880px"><div style="padding-top:22px">
+<div class="listhead"><span class="pageicon">▤</span><h1 style="font-family:var(--font-display);font-size:clamp(28px,4vw,42px);margin:0">Popular Subjects(3)</h1></div>
+<p class="cnote"><b>Current implementation —</b> app/popular-subjects/page.tsx: heading + count, SearchBar, HomePagination, SortFilter (subjects), then PopularCard list — subject name, first question (+N more), questions/answers/comments metrics, tag chips linking to /tags. No ranked 01–05 table or Follow buttons today — see future-popular-subjects-ranked.</p>
+<div style="display:flex;flex-direction:column;gap:18px;align-items:center">
+<label class="searchbox" style="margin:0 auto;width:min(540px,100%);flex:none"><span>⌕</span><input value="" placeholder="Search questions, tags, or subjects..." aria-label="Search"></label><div class="pager" style="margin:4px 0 10px"><button class="on">1</button><button>2</button><button>3</button><button>→</button></div><div class="sortrow">Sort by: <select><option>Most Questions</option><option>Most Answers</option><option>Most Comments</option><option>Most Tags</option></select></div>
+<div style="width:100%">
+<article class="qcard"><div class="anshead" style="margin-bottom:6px"><span class="tagchip">Indian Polity</span><span class="mono" style="margin-left:auto;font-size:12px;color:var(--muted-foreground)">subject</span></div><p class="excerpt" style="margin-bottom:8px">How should I structure a mains answer on cooperative federalism?<br><span style="font-size:12.5px">+30 more questions</span></p><div class="tags"><span>#gs2</span><span>#federalism</span><span>#constitution</span></div><div class="qfoot"><span class="byline">Click opens all questions in this subject</span><span class="metrics"><span>1204 questions</span><span>6310 answers</span><span>2105 comments</span></span></div></article>
+<article class="qcard"><div class="anshead" style="margin-bottom:6px"><span class="tagchip">Geography</span><span class="mono" style="margin-left:auto;font-size:12px;color:var(--muted-foreground)">subject</span></div><p class="excerpt" style="margin-bottom:8px">Western disturbances vs tropical cyclones — one diagram?<br><span style="font-size:12.5px">+18 more questions</span></p><div class="tags"><span>#prelims</span><span>#diagrams</span></div><div class="qfoot"><span class="byline">Click opens all questions in this subject</span><span class="metrics"><span>873 questions</span><span>3377 answers</span><span>1102 comments</span></span></div></article>
+</div></div></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/popular-subjects · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chat (/chat) - Editorial</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Chat (/chat) — CURRENT (chat tabs + assistant)</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,15 +181,33 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
-<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Questions</a><a href="#" class="">Practice</a><a href="#" class="">Subjects</a><a href="#" class="">Community</a><a href="#" class="on">Chat</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><button class="btn primary">Ask a question</button><span class="avatar">AS</span></div></header><main class="shell"><div class="pagehead"><p class="kicker">Assistant chat</p><h1 style="font-size:34px">Ask the assistant, keep the receipt.</h1>
-<p class="lede">Quick concept checks and answer outlines. Anything the assistant drafts still needs your own examples before it goes near a mains sheet.</p></div>
-<section class="card"><div class="thread">
-<div class="bubble me"><span class="who">YOU</span>Give me a 5-point outline for "basic structure protects federalism" with cases.</div>
-<div class="bubble"><span class="who">ASSISTANT · THINKING</span><b>Outline:</b> (1) <i>Kesavananda</i> - basic structure doctrine; (2) <i>S.R. Bommai</i> - federalism as basic feature; (3) Art. 368 proviso - state ratification for federal provisions; (4) <i>Minerva Mills</i> - balance as structure; (5) conclusion - federalism limits amendment power, not governance.<br><span style="color:var(--muted-foreground);font-size:12.5px">Check: S.R. Bommai (1994) indeed lists federalism among basic features.</span></div>
-<div class="bubble me"><span class="who">YOU</span>Turn point 3 into a mains-ready paragraph.</div>
-<div class="bubble"><span class="who">ASSISTANT</span>The proviso to Article 368 requires ratification by at least half the State Legislatures for amendments touching federal provisions - Seventh Schedule entries, State representation in Parliament, and Articles 241-279A. Federalism here is not declaratory: it is a procedural veto...</div>
-</div><div class="composer"><input placeholder="Ask a follow-up..." aria-label="Chat message"><button class="btn primary">Send ↑</button><button class="btn ghost">Stop</button></div></section></main><div class="scopefoot"><span>/chat</span><span>A Editorial · design preview · no app code changed</span></div></div>
+<body><div class="scope-ed"><header class="topbar"><div class="brand"><span class="mark">U</span><span>UPSC Overflow</span></div><nav class="nav"><a href="#" class="">Home</a><a href="#" class="">Ask Question</a><a href="#" class="on">Ask AI</a><a href="#" class="">Test</a><a href="#" class="">All Tests</a><a href="#" class="">Conversations</a><a href="#" class="">Dashboard</a><a href="#" class="">Saved</a><a href="#" class="">Community</a><a href="#" class="">Popular Tags</a><a href="#" class="">Popular Subjects</a></nav><div class="topactions"><button class="btn ghost" id="themeBtn" type="button">◐ <span id="themeLabel">Dark</span></button><span class="avatar">AS</span></div></header><main class="shell"><div style="padding-top:22px">
+<p class="cnote"><b>Current implementation —</b> app/chat/page.tsx: Aceternity sidebar of persisted chat tabs (“New Chat”, “Fetch More”, tab list from /api/chat/getAllTabs), messages with collapsible reasoning (“Thinking…”), copy action, SelectModelForm (shared model list), textarea composer with Send / Stop. Shown here as sidebar + main column, as in the app.</p>
+<div class="grid2" style="grid-template-columns:240px 1fr;align-items:start">
+<aside class="panel"><div class="btnrow" style="margin-top:0"><button class="btn primary" style="flex:1;justify-content:center">+ New Chat</button></div>
+<ul class="list"><li><span><b>New Chat Tab</b><br><small style="color:var(--muted-foreground)">Basic structure outline</small></span></li>
+<li><span>GS-III inflation points</span></li><li><span>Map practice plan</span></li></ul>
+<div class="btnrow"><button class="btn outline">+ Fetch More</button></div></aside>
+<section class="card"><div class="anshead"><span class="kicker" style="margin:0">Assistant chat</span>
+<span class="end" style="margin-left:auto"><select aria-label="Model"><option>TNG: DeepSeek R1T2 Chimera (free)</option><option>Google: Gemini 2.5 Pro</option><option>xAI: Grok 4 Fast (free)</option></select></span></div>
+<div class="thread" style="max-width:none;margin-top:10px">
+<div class="bubble me"><span class="who">YOU</span>Give me a 5-point outline for “basic structure protects federalism” with cases.</div>
+<div class="bubble"><span class="who">ASSISTANT · THINKING… ▾</span><b>Outline:</b> (1) <i>Kesavananda</i>; (2) <i>S.R. Bommai</i> — federalism as basic feature; (3) Art. 368 proviso ratification; (4) <i>Minerva Mills</i>; (5) conclusion.<br><span style="color:var(--muted-foreground);font-size:12.5px">⧉ Copy</span></div>
+<div class="bubble me"><span class="who">YOU</span>Turn point 3 into a mains-ready paragraph.</div></div>
+<div class="composer" style="max-width:none"><input placeholder="Message…" aria-label="Chat message"><button class="btn primary">Send ↑</button><button class="btn ghost">Stop</button></div></section></div></div></main><div class="scopefoot" style="border-top:1px solid var(--border);padding-top:16px"><span>UPSC Overflow — community platform for UPSC aspirants</span><span>© 2025 UPSC Overflow. All rights reserved.</span></div><div class="scopefoot"><span>/chat · current screen</span><span>A Editorial · design preview · no app code changed</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');

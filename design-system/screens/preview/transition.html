@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Transition - Mix boundary - UPSC Overflow</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<title>Transition — current flow Home → Test → Viewer → Home</title><link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650;9..144,700&family=IBM+Plex+Mono:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><style>
 *{box-sizing:border-box}
 .scope-ed{--background:#FAF6EE;--foreground:#1C2420;--card:#FFFDF7;--primary:#1E5B3F;--primary-foreground:#FAF6EE;
@@ -37,8 +37,10 @@ a{color:inherit;text-decoration:none}
 .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;padding:12px 24px;background:var(--bar-bg);border-bottom:1px solid var(--border);backdrop-filter:blur(8px)}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:19px}
 .mark{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--mark-bg);color:var(--mark-fg);font-family:var(--font-display);font-weight:700;font-size:18px;flex:none}
-.nav{display:flex;gap:4px;margin-right:auto}
-.nav a{padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
+.nav{display:flex;gap:4px;margin-right:auto;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav a{white-space:nowrap}
+.nav a{white-space:nowrap;padding:8px 12px;font-size:14px;font-weight:500;color:var(--muted-foreground);border-radius:var(--r-sm)}
 .nav a:hover{color:var(--foreground);background:var(--muted)}
 .nav a.on{color:var(--accent-foreground);background:var(--accent);font-weight:650}
 .topactions{display:flex;align-items:center;gap:10px}
@@ -179,33 +181,45 @@ table.score td.m{font-family:var(--font-mono);font-weight:700}
 .mini-t{font-size:16px;line-height:1.3;margin:0 0 8px}
 .mini-p{font-size:12.5px;color:var(--muted-foreground);line-height:1.55;margin:0 0 10px}
 @media (max-width:900px){.layout,.grid2,.grid3,.statgrid{grid-template-columns:1fr}.withside{grid-template-columns:1fr}.nav{display:none}.frames{grid-template-columns:1fr}.arrow{padding:6px}}
+/* ARY-181: current-implementation notes, future-concept banner, honest stubs, counters */
+.cnote{font-size:13px;line-height:1.6;color:var(--muted-foreground);border:1px dashed var(--border);border-radius:var(--r-md);padding:10px 14px;margin:14px 0;background:var(--card)}
+.cnote b{color:var(--foreground)}
+.futurebanner{background:var(--warn-bg);border-bottom:1px solid var(--border);color:var(--foreground);padding:14px 24px;font-size:14px;line-height:1.6}
+.futurebanner b{font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--err-fg)}
+.futurebanner .fgrid{max-width:1180px;margin:0 auto}
+.stubbox{display:grid;place-items:center;border:1px dashed var(--border);border-radius:var(--r-lg);background:var(--card);padding:22px;color:var(--muted-foreground)}
+.listhead{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;flex-wrap:wrap;text-align:center}
+.pageicon{width:40px;height:40px;border-radius:999px;display:inline-grid;place-items:center;background:var(--accent);color:var(--primary);border:1px solid var(--border);font-size:17px;flex:none}
+.sortrow{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted-foreground)}
+.sortrow select{font:inherit;font-size:13px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+
 </style></head>
 <body><div class="scope-ed" style="background:var(--background)"><div style="max-width:1240px;margin:0 auto;padding:26px 24px 10px">
-<p class="kicker" style="color:var(--primary)">Mix boundary · shared foundation (revised)</p>
-<h1 style="font-family:var(--font-display);font-size:38px;margin:0 0 10px;letter-spacing:-.02em">One app, one page - blue only while you practice.</h1>
-<p style="color:var(--muted-foreground);font-size:16px;line-height:1.6;max-width:78ch;margin:0 0 6px">Revised after rejection of the full two-palette, two-font Mix: the signed-in flow Home → Test → Result → Home keeps <b style="color:var(--foreground)">one shared foundation</b> - same parchment neutrals/background, same topbar/sidebar chrome tokens, same body font (Instrument Sans), same display font (Fraunces) and same radii everywhere. Editorial is the default look; Arena is now only an accent inside practice content - electric blue for the timer, score and test actions, JetBrains Mono for timer numerals, volt lime only for streaks and achievement on the result screen.</p></div>
+<p class="kicker" style="color:var(--primary)">Mix boundary · shared foundation · current screens only</p>
+<h1 style="font-family:var(--font-display);font-size:38px;margin:0 0 10px;letter-spacing:-.02em">One app, one page — blue only while you generate a test.</h1>
+<p style="color:var(--muted-foreground);font-size:16px;line-height:1.6;max-width:78ch;margin:0 0 6px">Audited flow (ARY-181): Home → /test AI Test Generator → /test/view AI Test Viewer → Home. One shared Editorial foundation everywhere; Arena is only an accent inside practice content. Volt lime appears only in the kept future concepts (runner/result scoreboard) — current screens have no score, streak or rank.</p></div>
 <div class="frames" style="max-width:1240px;margin:14px auto 0;padding:0 24px">
-<div class="scope-ed scopewrap"><div class="frame"><div class="fh">1 · / Home — Editorial</div><div class="fb"><p class="mini-k" style="color:var(--flag)">Home · Editorial</p>
-<p class="mini-t" style="font-family:var(--font-display);font-weight:650">The morning paper for your Prelims.</p>
-<p class="mini-p">Parchment, forest accent, Fraunces. Latest questions + accepted answers.</p>
+<div class="scope-ed scopewrap"><div class="frame"><div class="fh">1 · / Home — Editorial</div><div class="fb"><p class="mini-k" style="color:var(--flag)">1 · Home · Editorial (current)</p>
+<p class="mini-t" style="font-family:var(--font-display);font-weight:650">Home(3)</p>
+<p class="mini-p">SearchBar, pagination, subject chips, sort, QuestionCards. “Latest questions” feed.</p>
 <span class="metrics"><span>▲ 48</span><span>▣ 12 answers</span></span></div></div></div><div class="arrow">→</div>
-<div class="scope-ar scopewrap"><div class="frame"><div class="fh">2 · /test — Arena accent</div><div class="fb"><p class="mini-k" style="color:var(--primary)">Practice · Arena accent</p>
-<p class="mini-t" style="font-family:var(--font-display);font-weight:650">12 questions. 9 minutes.</p>
-<p class="mini-p">Same parchment paper and fonts. Blue only: timer, score, test action.</p>
-<div class="bar blue"><i style="width:72%"></i></div><p class="panelsub">72% OF TARGET · 6 LEFT</p></div></div></div><div class="arrow">→</div>
-<div class="scope-ar scopewrap"><div class="frame"><div class="fh">3 · Result — Arena accent</div><div class="fb"><p class="mini-k" style="color:var(--flag)">Result · Arena accent</p>
-<p class="mini-t" style="font-family:var(--font-display);font-weight:650;font-size:22px">87% <span style="color:var(--flag)">✓</span></p>
-<p class="mini-p">Volt appears only here - achievement: score, streak, rank.</p>
-<span class="flag2">12-day streak ✓</span></div></div></div><div class="arrow">→</div>
-<div class="scope-ed scopewrap"><div class="frame"><div class="fh">4 · / Home — Editorial</div><div class="fb"><p class="mini-k" style="color:var(--flag)">Home again · Editorial</p>
+<div class="scope-ar scopewrap"><div class="frame"><div class="fh">2 · /test — Arena accent</div><div class="fb"><p class="mini-k" style="color:var(--primary)">2 · /test · Arena accent (current)</p>
+<p class="mini-t" style="font-family:var(--font-display);font-weight:650">AI Test Generator</p>
+<p class="mini-p">Select Subject + Select Model, then “Generate Test Questions”. Same page, same fonts — blue accent only.</p>
+<span class="metrics"><span>5 questions</span><span>5 answers</span></span></div></div></div><div class="arrow">→</div>
+<div class="scope-ar scopewrap"><div class="frame"><div class="fh">3 · /test/view — Arena accent</div><div class="fb"><p class="mini-k" style="color:var(--primary)">3 · /test/view · Arena accent (current)</p>
+<p class="mini-t" style="font-family:var(--font-display);font-weight:650">AI Test Viewer</p>
+<p class="mini-p">Test Questions → Your Answers → AI Review. No score/rank in current code (scoreboard = future concept).</p>
+<span class="metrics"><span>AI Review</span></span></div></div></div><div class="arrow">→</div>
+<div class="scope-ed scopewrap"><div class="frame"><div class="fh">4 · / Home — Editorial</div><div class="fb"><p class="mini-k" style="color:var(--flag)">4 · Home again · Editorial</p>
 <p class="mini-t" style="font-family:var(--font-display);font-weight:650">Back to the paper.</p>
 <p class="mini-p">Same topbar, same mark, same avatar, same page. Blue accent simply switches off.</p>
-<span class="metrics"><span>Saved (37)</span><span>Streak 12d</span></span></div></div></div></div>
+<span class="metrics"><span>Saved Questions</span></span></div></div></div></div>
 <div style="max-width:1240px;margin:0 auto;padding:16px 24px 30px"><div class="grid3">
-<div class="card"><p class="kicker">Stays the same</p><p class="excerpt" style="margin:0">Background and neutrals, topbar + sidebar, mark, avatar, fonts (body + display), radii, button sizes.</p></div>
-<div class="card"><p class="kicker">Accent only, in practice content</p><p class="excerpt" style="margin:0">Primary turns electric blue for timers, scores and test actions; timer numerals in JetBrains Mono. Chrome tokens never change.</p></div>
-<div class="card"><p class="kicker">Never crosses</p><p class="excerpt" style="margin:0">Volt lime: result scores, streaks, correct ticks, rank badges. Never a button, never chrome.</p></div></div></div>
-<div class="scopefoot"><span>Home → Test → Result → Home (signed-in flow)</span><span>Shared foundation · Arena accent only · light/dark via toggle</span></div></div>
+<div class="card"><p class="kicker">Stays the same</p><p class="excerpt" style="margin:0">Navbar + footer, mark, avatar, fonts (body + display), radii, background.</p></div>
+<div class="card"><p class="kicker">Accent only, in practice content</p><p class="excerpt" style="margin:0">Primary turns electric blue for generator/viewer actions. Chrome tokens never change.</p></div>
+<div class="card"><p class="kicker">Not in current screens</p><p class="excerpt" style="margin:0">Volt lime scores/streaks/ranks and the timed runner live only in future-concepts/.</p></div></div></div>
+<div class="scopefoot"><span>Home → /test → /test/view → Home (current screens)</span><span>Shared foundation · Arena accent only · light/dark via toggle</span></div></div>
 <script>
 const root=document.documentElement,p=new URLSearchParams(location.search);
 function setTheme(t){if(t==='dark')root.classList.add('dark');else root.classList.remove('dark');
