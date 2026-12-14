@@ -3,7 +3,7 @@
 import {
   AnswerWithUser,
   CommentWithUser,
-} from "@/app/question/[questionId]/page";
+} from "@/app/question/[questionId]/QuestionPageClient";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import { zodResolver } from "@hookform/resolvers/zod";

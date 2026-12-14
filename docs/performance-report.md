@@ -152,3 +152,52 @@ Re-measure on the preview after deploy.
 - Confirm question-page LCP < 2.5 s on the preview (needs authenticated
   session; unauthenticated local curl is blocked by Clerk dev-instance
   middleware, pre-existing).
+
+---
+
+## 6. Follow-up — region pin + server-rendered question page
+
+PR #49 merged into `feat/mix-design-system-ary179` (30edaff), but two
+preview checks failed (checked 2026-12-14):
+
+1. **Region mismatch:** Atlas is AWS Mumbai (ap-south-1); Vercel
+   functions ran in iad1 (`x-vercel-id: bom1::iad1::...` — edge Mumbai,
+   function Washington DC). `getQuestionById` was 0.5–0.6 s locally
+   (India → Atlas) but 1.3–1.9 s on the preview.
+2. **Question-page LCP still 5.4 s warm** (2.6 s best run): the page
+   was still a client component fetching `getQuestionById` in the
+   browser after load, and LCP waited for it.
+
+Fixes (on `feat/mix-design-system-ary179`):
+
+- **`vercel.json` pins function region to `bom1`** (Mumbai, same region
+  as Atlas). Clerk's API is US-based, so the Clerk leg gets slower while
+  the Mongo leg (many queries per page) gets much faster — net effect to
+  be confirmed on the preview.
+- **`/question/[id]` is now server-rendered** like home:
+  `app/question/[questionId]/page.tsx` fetches question + answers +
+  comments + saved-state on the server (`fetchQuestionById`, one batched
+  Clerk lookup) and passes them to `QuestionPageClient`, which keeps all
+  interactive state (votes, forms, deletes) seeded from those props. The
+  browser-side `getQuestionById`/`getIsSaved` fetches are gone; invalid
+  or missing ids still render the old "Question not found" UI. Route
+  stays `ƒ` dynamic (per-user like/saved state via `auth()`).
+
+Local verification (production build → same Atlas cluster; Clerk
+protection temporarily bypassed locally for the smoke test only,
+reverted before commit):
+
+| Check | Result |
+|---|---|
+| SSR HTML contains question title + page structure | Yes (0 answers and 22-answers/24-comments questions) |
+| Warm SSR time, 22 answers + 24 comments | **0.61 s** (412 KB HTML incl. RSC payload) |
+| Warm SSR time, no answers | 0.53 s |
+| Invalid / missing question id | "Question not found" (same as before) |
+| `npm run test:unit` | 17/17 |
+| `npx tsc --noEmit` | only the 3 pre-existing errors in untouched files |
+| `npm run build` | passes; `/question/[questionId]` is `ƒ` |
+
+**Pending preview re-measure** (needs the deploy of this branch +
+authenticated session): `x-vercel-id` should read `bom1::bom1::...`,
+and question-page LCP target < 2.5 s warm. Final PR to `master` only
+after both pass.

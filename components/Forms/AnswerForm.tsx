@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { AnswerWithUser } from "@/app/question/[questionId]/page";
+import { AnswerWithUser } from "@/app/question/[questionId]/QuestionPageClient";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
 import axios from "axios";
