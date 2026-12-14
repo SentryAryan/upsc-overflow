@@ -1,5 +1,5 @@
 "use client";
-import { sortByOptions } from "@/app/page";
+import { sortByOptions } from "@/lib/server/questionParams";
 import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { useRouter } from "next/navigation";

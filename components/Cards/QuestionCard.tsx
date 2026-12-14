@@ -1,3 +1,5 @@
+"use client";
+
 import { QuestionCardProps } from "@/app/page";
 import {
   Tooltip,

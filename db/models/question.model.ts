@@ -56,6 +56,9 @@ const questionSchema: Schema<QuestionTypeSchema> = new mongoose.Schema(
   }
 );
 
+// ARY-183 item 8: home/list sorts by createdAt (date-desc default).
+questionSchema.index({ createdAt: -1 });
+
 const Question =
   mongoose.models.Question ||
   mongoose.model<QuestionTypeSchema>("Question", questionSchema);

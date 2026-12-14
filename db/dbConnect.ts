@@ -1,35 +1,57 @@
 import mongoose from "mongoose";
-import "@/db/models/question.model";
-import "@/db/models/answer.model";
-import "@/db/models/comment.model";
-import "@/db/models/like.model";
-import "@/db/models/save.model";
-import "@/db/models/subscription.model";
-import "@/db/models/test.model";
-import "@/db/models/chat.model";
-import "@/db/models/chatTab.model";
 
-const dbConnect = async (): Promise<void> => {
-  try {
-    if (mongoose.connection.readyState === 1) {
-      console.log(`Already connected to MongoDB: ${mongoose.connection.host}`);
-      return;
-    }
+// Cache the connection (and the in-flight connect promise) on globalThis so
+// serverless warm invocations and HMR reloads reuse one connection instead
+// of opening a new one per request (ARY-183 cold-start fix).
+type MongooseCache = {
+  conn: typeof mongoose | null;
+  promise: Promise<typeof mongoose> | null;
+};
 
-    await mongoose.connect(process.env.MONGO_DB_URI!);
-    console.log(`Connected to MongoDB: ${mongoose.connection.host}`);
+const globalForMongoose = globalThis as unknown as {
+  _mongoose?: MongooseCache;
+};
 
-    mongoose.connection.on("error", (error) => {
-      console.log(`MongoDB connection error: ${error.message}`);
-    });
+const cached: MongooseCache =
+  globalForMongoose._mongoose ?? { conn: null, promise: null };
+globalForMongoose._mongoose = cached;
 
-    mongoose.connection.on("disconnected", () => {
-      console.log("MongoDB disconnected");
-    });
-  } catch (error: any) {
-    console.log(error.message);
-    process.exit(1);
+const dbConnect = async (): Promise<typeof mongoose> => {
+  if (cached.conn?.connection.readyState === 1) {
+    return cached.conn;
   }
+  // Cached connection dropped (ARY-184 F7): clear it (and any settled
+  // promise) so the reconnect below runs instead of reusing a dead conn.
+  // An in-flight promise (conn still null) is shared via ??= below.
+  if (cached.conn) {
+    cached.conn = null;
+    cached.promise = null;
+  }
+
+  const uri = process.env.MONGO_DB_URI;
+  if (!uri) {
+    throw new Error("MONGO_DB_URI environment variable is not set");
+  }
+
+  // Concurrent requests share the same connect attempt.
+  cached.promise ??= mongoose
+    .connect(uri)
+    .then((conn) => {
+      cached.conn = conn;
+      if (process.env.NODE_ENV !== "production") {
+        console.log(`Connected to MongoDB: ${conn.connection.host}`);
+      }
+      return conn;
+    })
+    .catch((error: unknown) => {
+      // Let the next request retry instead of caching a failed promise.
+      cached.promise = null;
+      throw error instanceof Error
+        ? error
+        : new Error("Failed to connect to MongoDB");
+    });
+
+  return cached.promise;
 };
 
 export default dbConnect;
