@@ -10,6 +10,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "test:unit": "node --test tests/unit/questionParams.test.mjs",
     "format": "prettier --write .",
     "cypress:open": "cypress open"
   },

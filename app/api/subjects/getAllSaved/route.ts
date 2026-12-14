@@ -4,6 +4,9 @@ import { NextRequest, NextResponse as res } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { generateApiError } from "@/lib/helpers/api-error.helper";
 import Save from "@/db/models/save.model";
+// Registered explicitly for populate("question") — dbConnect no longer
+// imports every model (ARY-183 cold-start fix).
+import "@/db/models/question.model";
 import dbConnect from "@/db/dbConnect";
 
 export const GET = errorHandler(async (req: NextRequest) => {

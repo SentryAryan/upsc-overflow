@@ -1,0 +1,81 @@
+/*
+  System A — Civil Service Editorial ("The Broadsheet")
+  Drop-in replacement for the :root / .dark token blocks in app/globals.css.
+  Fonts (app/layout.tsx): Fraunces (display), Instrument_Sans (body), IBM_Plex_Mono (data).
+  Pair with: --font-display: "Fraunces", serif; --font-sans: "Instrument Sans", sans-serif; --font-mono: "IBM Plex Mono", monospace;
+*/
+:root {
+  --radius: 0.625rem; /* md = 10px */
+  --background: #faf6ee;
+  --foreground: #1c2420;
+  --card: #fffdf7;
+  --card-foreground: #1c2420;
+  --popover: #fffdf7;
+  --popover-foreground: #1c2420;
+  --primary: #1e5b3f;
+  --primary-foreground: #faf6ee;
+  --secondary: #ece3cb;
+  --secondary-foreground: #1e5b3f;
+  --muted: #efe8d6;
+  --muted-foreground: #5c665e;
+  --accent: #f3e7cf;
+  --accent-foreground: #7c4a03;
+  --destructive: #b3261e;
+  --destructive-foreground: #fffdf7;
+  --border: #d8cfb8;
+  --input: #e3dac2;
+  --ring: #1e5b3f;
+  --chart-1: #1e5b3f;
+  --chart-2: #b45309;
+  --chart-3: #2563eb;
+  --chart-4: #7a8b6f;
+  --chart-5: #b3261e;
+  --sidebar: #f3ecdb;
+  --sidebar-foreground: #1c2420;
+  --sidebar-primary: #1e5b3f;
+  --sidebar-primary-foreground: #faf6ee;
+  --sidebar-accent: #ece3cb;
+  --sidebar-accent-foreground: #1e5b3f;
+  --sidebar-border: #d8cfb8;
+  --sidebar-ring: #1e5b3f;
+  --shadow-color: rgba(28, 36, 32, 0.08);
+}
+.dark {
+  --radius: 0.625rem;
+  --background: #0f1713;
+  --foreground: #ede8da;
+  --card: #17211b;
+  --card-foreground: #ede8da;
+  --popover: #1b2921;
+  --popover-foreground: #ede8da;
+  --primary: #8fd0a6;
+  --primary-foreground: #0f1713;
+  --secondary: #22352a;
+  --secondary-foreground: #ede8da;
+  --muted: #1e2a23;
+  --muted-foreground: #9db3a4;
+  --accent: #2a2013;
+  --accent-foreground: #e8a33d;
+  --destructive: #ff8a80;
+  --destructive-foreground: #0f1713;
+  --border: #2a3a30;
+  --input: #26382d;
+  --ring: #8fd0a6;
+  --chart-1: #8fd0a6;
+  --chart-2: #e8a33d;
+  --chart-3: #93c5fd;
+  --chart-4: #7fb069;
+  --chart-5: #ff8a80;
+  --sidebar: #121c16;
+  --sidebar-foreground: #ede8da;
+  --sidebar-primary: #8fd0a6;
+  --sidebar-primary-foreground: #0f1713;
+  --sidebar-accent: #22352a;
+  --sidebar-accent-foreground: #ede8da;
+  --sidebar-border: #2a3a30;
+  --sidebar-ring: #8fd0a6;
+  --shadow-color: rgba(0, 0, 0, 0.35);
+}
+/* System A extras (optional utilities) */
+.font-display { font-family: "Fraunces", Georgia, serif; }
+.kicker { font-family: "IBM Plex Mono", monospace; font-size: 0.6875rem; letter-spacing: 0.12em; text-transform: uppercase; }

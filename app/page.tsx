@@ -1,20 +1,21 @@
-"use client";
-
 import HomePagination from "@/components/Filters/HomePagination";
 import SortFilter from "@/components/Filters/SortFilter";
-import SubjectFilter from "@/components/Filters/SubjectFilter2";
+import HomeSubjectFilter from "@/components/Filters/HomeSubjectFilter";
 import SearchBar from "@/components/Forms/SearchBar";
-import PageSkeleton from "@/components/skeletons/PageSkeleton";
+import QuestionCard from "@/components/Cards/QuestionCard";
 import { QuestionType } from "@/db/models/question.model";
-import { RootState } from "@/lib/redux/store";
-import { useQuestions, useSubjects } from "@/lib/tanstack-react-query/queries";
+import subjectsEnum from "@/lib/constants/subjects";
+import {
+  isValidPage,
+  isValidQuestionSortBy,
+  parsePage,
+} from "@/lib/server/questionParams";
+import {
+  fetchQuestionsPage,
+  getCachedDistinctSubjects,
+} from "@/lib/server/questions";
 import { Home as HomeIcon } from "lucide-react";
-import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import QuestionCard from "../components/Cards/QuestionCard";
-import { Spotlight } from "../components/ui/spotlight";
-import { setSelectedSubject } from "../lib/redux/slices/filterSubjects.slice";
+import { redirect } from "next/navigation";
 
 export interface QuestionCardProps extends QuestionType {
   likesAnswersComments: {
@@ -34,59 +35,75 @@ export const sortByOptions = [
   "tags-desc",
 ];
 
-export default function HomePage() {
-  console.log("-------------------------------------------------");
-  console.log("QuestionsPage.jsx");
-
-  const searchParams = useSearchParams();
-  let currentPage = Number(searchParams.get("page"));
-  console.log("currentPage =", currentPage);
-  if (searchParams.get("page") === null) {
-    currentPage = 1;
-  }
-  const sortBy = searchParams.get("sortBy");
-  console.log("sortBy =", sortBy);
-  const subject = searchParams.get("subject");
-  const dispatch = useDispatch();
-  const selectedSubject = useSelector(
-    (state: RootState) => state.filterSubjects.selectedSubject
-  );
-  const [currTotalPages, setCurrTotalPages] = useState<number>(0);
-  console.log("currTotalPages =", currTotalPages);
-
-  const handleSelectSubject = (subject: string | null) => {
-    dispatch(setSelectedSubject(subject));
+// ARY-183 item 4: questions are fetched on the server so the list arrives
+// with the HTML (no axios-in-useEffect waterfall + skeleton). Invalid
+// page/sortBy/subject params redirect exactly like the old client-side
+// error handling in lib/tanstack-react-query/queries.ts did.
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const resolvedSearchParams = await searchParams;
+  const getParam = (key: string): string | undefined => {
+    const value = resolvedSearchParams[key];
+    return Array.isArray(value) ? value[0] : value;
   };
 
-  const {
-    data: questionsData,
-    isLoading: questionsLoading,
-    error: questionsError,
-  } = useQuestions({
-    page: currentPage,
-    sortBy: sortBy || undefined,
-    subject: subject || undefined,
-  });
-  console.log("questionsData =", questionsData);
-  console.log("questionsLoading =", questionsLoading);
-  console.log("questionsError =", questionsError);
+  const rawPage = getParam("page");
+  const rawSortBy = getParam("sortBy");
+  const rawSubject = getParam("subject");
+  const page = rawPage === undefined ? 1 : parsePage(rawPage);
+  const sortByValid = !rawSortBy || isValidQuestionSortBy(rawSortBy);
+  const subjectValid = !rawSubject || subjectsEnum.includes(rawSubject);
 
-  const { data: fetchedSubjects, isLoading: subjectsLoading } = useSubjects();
-  console.log("fetchedSubjects =", fetchedSubjects);
-  console.log("subjectsLoading =", subjectsLoading);
+  if (rawPage !== undefined && !isValidPage(page)) {
+    const params = new URLSearchParams({ page: "1" });
+    if (rawSortBy && isValidQuestionSortBy(rawSortBy)) {
+      params.set("sortBy", rawSortBy);
+    }
+    if (rawSubject && subjectValid) {
+      params.set("subject", rawSubject);
+    }
+    redirect(`?${params.toString()}`);
+  }
+  if (!sortByValid) {
+    const params = new URLSearchParams({
+      page: isValidPage(page) ? String(page) : "1",
+      sortBy: "date-desc",
+    });
+    if (rawSubject && subjectValid) {
+      params.set("subject", rawSubject);
+    }
+    redirect(`?${params.toString()}`);
+  }
+  if (!subjectValid) {
+    const params = new URLSearchParams({
+      page: isValidPage(page) ? String(page) : "1",
+    });
+    if (rawSortBy && isValidQuestionSortBy(rawSortBy)) {
+      params.set("sortBy", rawSortBy);
+    }
+    redirect(`?${params.toString()}`);
+  }
 
-  useEffect(() => {
-    if (
-      questionsData &&
-      questionsData?.length > 0 &&
-      questionsData[0]?.totalPages !== currTotalPages
-    ) {
-      setCurrTotalPages(questionsData[0]?.totalPages || 0);
-    }
-    if (selectedSubject !== subject) {
-      dispatch(setSelectedSubject(subject));
-    }
-  }, [questionsData]);
+  const [{ questions, totalPages, totalQuestions }, subjects] =
+    await Promise.all([
+      fetchQuestionsPage({
+        page,
+        sortBy: rawSortBy || undefined,
+        subject: rawSubject || undefined,
+        homePage: true,
+      }),
+      getCachedDistinctSubjects(),
+    ]);
+
+  if (totalQuestions > 0 && page > totalPages) {
+    const params = new URLSearchParams({ page: "1" });
+    if (rawSortBy) params.set("sortBy", rawSortBy);
+    if (rawSubject) params.set("subject", rawSubject);
+    redirect(`?${params.toString()}`);
+  }
 
   return (
     <div
@@ -94,59 +111,41 @@ export default function HomePage() {
     >
       {/* Title */}
       <div className="flex items-center justify-center gap-4 text-card-foreground mt-10 md:mt-0">
-        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-primary/10 text-primary border border-primary dark:border-border card-shadow">
+        <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow">
           <HomeIcon className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1
-          className="text-4xl md:text-5xl font-bold bg-clip-text 
-        text-transparent bg-gradient-to-b from-accent-foreground to-foreground text-center"
+          className="text-4xl md:text-5xl font-bold text-foreground text-center"
         >
-          Home(
-          {questionsData && questionsData?.length > 0
-            ? questionsData.length
-            : 0}
-          )
+          Home({questions.length})
         </h1>
       </div>
       <SearchBar />
       <HomePagination
-        totalPages={currTotalPages}
-        subject={subject || undefined}
+        totalPages={totalPages}
+        subject={rawSubject || undefined}
       />
 
-      <SubjectFilter
-        subjects={fetchedSubjects || []}
-        selectedSubject={selectedSubject}
-        handleSelectSubject={handleSelectSubject}
-        isLoading={subjectsLoading}
+      <HomeSubjectFilter
+        subjects={subjects}
+        selectedSubject={rawSubject || null}
       />
 
       <SortFilter />
 
-      {questionsLoading ? (
-        <PageSkeleton />
-      ) : questionsData ? (
-        questionsData?.length === 0 ? (
-          <p className="text-center mt-4 text-muted-foreground animate-slide-up flex justify-center items-center h-[20vh] sm:h-[30vh]">
-            No questions found.
-          </p>
-        ) : (
-          <div className="grid grid-cols-1 gap-8 w-full">
-            <Spotlight
-              className="-top-190 left-0 md:-top-120 md:left-60"
-              fill="#1c9cf0"
-            />
-            {questionsData &&
-              questionsData?.length > 0 &&
-              questionsData?.map((question: QuestionCardProps) => (
-                <QuestionCard key={question._id} question={question} />
-              ))}
-          </div>
-        )
-      ) : (
+      {questions.length === 0 ? (
         <p className="text-center mt-4 text-muted-foreground animate-slide-up flex justify-center items-center h-[20vh] sm:h-[30vh]">
           No questions found.
         </p>
+      ) : (
+        <div className="grid grid-cols-1 gap-8 w-full">
+          {questions.map((question) => (
+            <QuestionCard
+              key={String(question._id)}
+              question={question as unknown as QuestionCardProps}
+            />
+          ))}
+        </div>
       )}
     </div>
   );

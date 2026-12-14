@@ -346,7 +346,7 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
                         className={cn(
                           "flex items-center space-x-2 px-3 py-2 rounded-md text-sm font-medium text-foreground hover:text-primary transition-colors",
                           isActive
-                            ? "bg-muted text-primary shadow-md font-[900]"
+                            ? "bg-muted text-primary shadow-md font-bold"
                             : "text-foreground"
                         )}
                       >
@@ -485,7 +485,7 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
                           className={cn(
                             "sm:max-w-[280px] flex items-center space-x-4 p-4 rounded-xl hover:bg-muted transition-colors group",
                             isActive
-                              ? "bg-muted text-primary shadow-md font-[900]"
+                              ? "bg-muted text-primary shadow-md font-bold"
                               : "text-foreground"
                           )}
                         >
@@ -499,7 +499,7 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
                                 className={cn(
                                   "w-5 h-5 group-hover:text-primary",
                                   isActive
-                                    ? "text-primary font-[900]"
+                                    ? "text-primary font-bold"
                                     : "text-foreground group-hover:text-primary"
                                 )}
                               />
@@ -508,7 +508,7 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
                           <span
                             className={cn(
                               isActive
-                                ? "text-lg text-primary group-hover:text-primary font-[900]"
+                                ? "text-lg text-primary group-hover:text-primary font-bold"
                                 : "text-lg font-medium text-foreground group-hover:text-primary"
                             )}
                           >

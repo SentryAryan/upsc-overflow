@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
 
 interface UserWithMetrics {
   user: {
@@ -45,9 +44,6 @@ const UserCard = ({
   userWithMetrics: UserWithMetrics;
 }) => {
   const router = useRouter();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const { userId } = useAuth();
 
   const fullName =
@@ -103,31 +99,6 @@ const UserCard = ({
     },
   ] as const;
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-
-    const rect = cardRef.current.getBoundingClientRect();
-    const centerX = rect.left + rect.width / 2;
-    const centerY = rect.top + rect.height / 2;
-
-    const mouseX = e.clientX - centerX;
-    const mouseY = e.clientY - centerY;
-
-    const rotateX = (mouseY / rect.height) * -10;
-    const rotateY = (mouseX / rect.width) * 10;
-
-    setMousePosition({ x: rotateY, y: rotateX });
-  };
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setMousePosition({ x: 0, y: 0 });
-  };
-
   const handleMouseDown = () => {
     if (isConversation) {
       const conversationId =
@@ -140,21 +111,9 @@ const UserCard = ({
     }
   };
 
-  const cardStyle = {
-    transform: isHovered
-      ? `perspective(1000px) rotateX(${mousePosition.y}deg) rotateY(${mousePosition.x}deg) translateZ(10px)`
-      : "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)",
-    transition: isHovered ? "none" : "transform 0.3s ease-out",
-  } as const;
-
   return (
     <div
-      className="bg-background rounded-lg card-shadow transition-all duration-300 p-3 sm:p-4 md:p-6 border-mode w-full h-full flex flex-col gap-3 sm:gap-4 md:gap-5 cursor-pointer group relative before:absolute before:bg-accent before:inset-0 before:translate-x-[-100%] before:transition-transform overflow-hidden before:duration-300 before:ease-in-out before:rounded-lg hover:before:translate-x-0 animate-slide-up before:shadow-mode-hover"
-      ref={cardRef}
-      style={cardStyle}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      className="bg-card text-card-foreground rounded-lg border border-border shadow-[var(--shadow-mode)] transition-colors duration-200 p-3 sm:p-4 md:p-6 w-full h-full flex flex-col gap-3 sm:gap-4 md:gap-5 cursor-pointer group animate-slide-up hover:border-ring/60"
       onMouseDown={handleMouseDown}
     >
       {/* Card Title and User */}
@@ -183,7 +142,7 @@ const UserCard = ({
         <TooltipProvider>
           <Tooltip>
             <TooltipTrigger
-              className="ml-1 sm:ml-2 text-xs sm:text-sm px-2 sm:px-2.5 py-1 rounded-full bg-primary/10 text-primary whitespace-nowrap cursor-pointer hover:bg-primary/20 transition-all duration-300 group-hover:filter-shadow font-[900] border border-primary dark:border-border flex-shrink-0"
+              className="ml-1 sm:ml-2 text-xs px-2.5 py-1 rounded-md bg-accent text-accent-foreground font-mono whitespace-nowrap cursor-pointer border border-border flex-shrink-0"
               onClick={(e) => {
                 e.stopPropagation();
               }}
@@ -198,19 +157,19 @@ const UserCard = ({
       </div>
 
       {/* First Question */}
-      <div className="text-muted-foreground flex-grow relative text-sm sm:text-base font-[900]">
+      <div className="text-muted-foreground flex-grow relative text-sm sm:text-base font-bold">
         {userWithMetrics.firstQuestion ? (
           <>
             {userWithMetrics.firstQuestion}
             {userWithMetrics.numberOfQuestions &&
               userWithMetrics.numberOfQuestions > 1 && (
-                <div className="mt-2 text-xs opacity-75 font-[900]">
+                <div className="mt-2 text-xs opacity-75 font-bold">
                   +{userWithMetrics.numberOfQuestions - 1} more questions
                 </div>
               )}
           </>
         ) : (
-          <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-secondary text-destructive px-3 py-1.5 rounded-md border border-border font-[900]">
+          <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-muted text-destructive px-3 py-1.5 rounded-md border border-border font-bold">
             <MessageCircleQuestion className="h-3 w-3 sm:h-4 sm:w-4" />
             No questions found
           </span>
@@ -228,7 +187,7 @@ const UserCard = ({
                   <TooltipProvider key={subject}>
                     <Tooltip>
                       <TooltipTrigger
-                        className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                        className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                         onClick={(e) => {
                           e.stopPropagation();
                           router.push(
@@ -253,7 +212,7 @@ const UserCard = ({
                   </TooltipProvider>
                 ))}
               {userWithMetrics.uniqueSubjects.length > 3 && (
-                <span className="text-xs text-muted-foreground px-2 py-1 font-[900]">
+                <span className="text-xs text-muted-foreground px-2 py-1 font-bold">
                   +{userWithMetrics.uniqueSubjects.length - 3} more
                 </span>
               )}
@@ -270,7 +229,7 @@ const UserCard = ({
                 <TooltipProvider key={tag}>
                   <Tooltip>
                     <TooltipTrigger
-                      className="text-xs bg-secondary text-secondary-foreground px-3 py-1.5 rounded-full cursor-pointer hover:bg-secondary/80 transition-all duration-300 hover:scale-90 group-hover:filter-shadow hover:shadow-none font-[900] hover:font-[900]!"
+                      className="font-mono text-[11.5px] bg-muted text-muted-foreground border border-border px-2.5 py-1 rounded-md cursor-pointer hover:border-ring/60 transition-colors "
                       onClick={(e) => {
                         e.stopPropagation();
                         router.push(`/tags?tag=${encodeURIComponent(tag)}`);
@@ -293,7 +252,7 @@ const UserCard = ({
                 </TooltipProvider>
               ))}
               {userWithMetrics.uniqueTags.length > 3 && (
-                <span className="text-xs text-muted-foreground px-2 py-1 font-[900]">
+                <span className="text-xs text-muted-foreground px-2 py-1 font-bold">
                   +{userWithMetrics.uniqueTags.length - 3} more
                 </span>
               )}
@@ -303,7 +262,7 @@ const UserCard = ({
 
       {/* No subjects */}
       {userWithMetrics.uniqueSubjects.length === 0 && (
-        <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-secondary text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-[900]">
+        <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-muted text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-bold">
           <Book className="h-3 w-3 sm:h-4 sm:w-4" />
           No subjects found
         </span>
@@ -311,16 +270,16 @@ const UserCard = ({
 
       {/* No tags */}
       {userWithMetrics.uniqueTags.length === 0 && (
-        <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-secondary text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-[900]">
+        <span className="inline-flex text-sm w-full justify-center items-center gap-2 bg-muted text-destructive px-3 py-1.5 rounded-md border border-border z-10 font-bold">
           <Hash className="h-3 w-3 sm:h-4 sm:w-4" />
           No tags found
         </span>
       )}
 
       {/* Footer */}
-      <div className="flex flex-col lg:flex-row flex-wrap items-start justify-between pt-3 sm:pt-4 border-t border-secondary dark:border-border mt-auto gap-2 sm:gap-3 relative">
+      <div className="flex flex-col lg:flex-row flex-wrap items-start justify-between pt-3 sm:pt-4 border-t border-border mt-auto gap-2 sm:gap-3 relative">
         {/* Email and Created At */}
-        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-0 text-xs sm:text-sm text-muted-foreground min-w-0 flex-1 font-[900]">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-0 text-xs sm:text-sm text-muted-foreground min-w-0 flex-1 font-bold">
           <div className="flex items-center">
             <div className="w-6 h-6 sm:w-7 sm:h-7 bg-primary/20 rounded-full flex items-center justify-center mr-1 sm:mr-2 flex-shrink-0">
               <Mail className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
@@ -329,7 +288,7 @@ const UserCard = ({
               {primaryEmail || userWithMetrics.user.id}
             </span>
           </div>
-          <span className="text-xs sm:text-sm opacity-75 ml-7 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-[900]">
+          <span className="text-xs sm:text-sm opacity-75 ml-7 sm:ml-0 sm:before:content-['•'] sm:before:mx-2 font-bold">
             {createdAt}
           </span>
         </div>
@@ -339,9 +298,9 @@ const UserCard = ({
           {metricsInfo.map((metric) => (
             <span
               key={metric.label}
-              className={`flex items-center ${metric.color} bg-secondary px-1.5 sm:px-2 py-1 rounded-full border border-border text-xs sm:text-sm min-w-[40px] sm:min-w-[50px] justify-center group-hover:filter-shadow hover:shadow-none hover:scale-90 transition-all duration-300 font-[900]`}
+              className={`flex items-center ${metric.color} bg-muted px-2 py-1 rounded-full border border-border text-xs sm:text-sm min-w-[40px] sm:min-w-[50px] justify-center font-mono tabular-nums`}
             >
-              <metric.icon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 font-[900]" />
+              <metric.icon className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-1.5 font-bold" />
               <span className="hidden sm:inline">{metric.value}</span>
               <span className="sm:hidden">{metric.value}</span>
             </span>

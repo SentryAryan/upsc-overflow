@@ -1,3 +1,5 @@
+"use client";
+
 import {
   Pagination,
   PaginationContent,
@@ -49,6 +51,7 @@ const HomePagination = ({
                   }`
             }
             className="animate-slide-up"
+            prefetch={false}
           />
         </PaginationItem>
 
@@ -69,6 +72,7 @@ const HomePagination = ({
                   }${sortBy ? `&sortBy=${sortBy}` : ""}`}
                   isActive={currentPage === i + 1}
                   className="animate-slide-up"
+                  prefetch={false}
                 >
                   {i + 1}
                 </PaginationLink>
@@ -87,6 +91,7 @@ const HomePagination = ({
                   }${sortBy ? `&sortBy=${sortBy}` : ""}`}
                   isActive={currentPage === i + 1}
                   className="animate-slide-up"
+                  prefetch={false}
                 >
                   {i + 1}
                 </PaginationLink>
@@ -113,6 +118,7 @@ const HomePagination = ({
                   }`
             }
             className="animate-slide-up"
+            prefetch={false}
           />
         </PaginationItem>
       </PaginationContent>
