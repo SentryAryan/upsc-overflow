@@ -36,11 +36,17 @@ export function parsePage(raw: string | null): number {
 }
 
 export function parseLimit(raw: string | null): number {
-  return Number(raw) || 10;
+  // Positive integers only (ARY-184 F6): the aggregation puts limit into
+  // $limit verbatim, and MongoDB rejects negative/non-integer values where
+  // the old JS slice() tolerated them. Missing/zero/invalid -> 10, as before.
+  const parsed = Number(raw);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : 10;
 }
 
 export function isValidPage(page: number): boolean {
-  return !Number.isNaN(page) && page >= 1;
+  // Integer required (ARY-184 F6): $skip is computed from page verbatim in
+  // the aggregation; fractional pages are rejected instead of reaching Mongo.
+  return Number.isInteger(page) && page >= 1;
 }
 
 export function isValidQuestionSortBy(sortBy: string): boolean {

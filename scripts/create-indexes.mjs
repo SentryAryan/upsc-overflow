@@ -15,6 +15,7 @@ const uri = uriMatch[1].trim();
 
 await mongoose.connect(uri);
 
+try {
 const INDEXES = [
   // Home/list default sort.
   ["questions", { createdAt: -1 }],
@@ -41,5 +42,6 @@ for (const collection of ["questions", "answers", "comments", "likes"]) {
     .join(", ");
   console.log(`${collection} indexes: ${names}`);
 }
-
-await mongoose.disconnect();
+} finally {
+  await mongoose.disconnect();
+}

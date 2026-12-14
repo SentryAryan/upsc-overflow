@@ -17,8 +17,15 @@ const cached: MongooseCache =
 globalForMongoose._mongoose = cached;
 
 const dbConnect = async (): Promise<typeof mongoose> => {
-  if (cached.conn) {
+  if (cached.conn?.connection.readyState === 1) {
     return cached.conn;
+  }
+  // Cached connection dropped (ARY-184 F7): clear it (and any settled
+  // promise) so the reconnect below runs instead of reusing a dead conn.
+  // An in-flight promise (conn still null) is shared via ??= below.
+  if (cached.conn) {
+    cached.conn = null;
+    cached.promise = null;
   }
 
   const uri = process.env.MONGO_DB_URI;

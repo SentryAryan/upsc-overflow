@@ -28,6 +28,12 @@ describe("parsePage / isValidPage (old route semantics)", () => {
     assert.equal(isValidPage(parsePage("abc")), false);
   });
 
+  it("rejects fractional pages (ARY-184 F6: $skip must be an integer)", () => {
+    assert.equal(isValidPage(parsePage("1.15")), false);
+    assert.equal(isValidPage(1.5), false);
+    assert.equal(isValidPage(Infinity), false);
+  });
+
   it("accepts positive integers", () => {
     assert.equal(isValidPage(parsePage("1")), true);
     assert.equal(parsePage("3"), 3);
@@ -40,6 +46,12 @@ describe("parseLimit", () => {
     assert.equal(parseLimit("0"), 10);
     assert.equal(parseLimit("abc"), 10);
     assert.equal(parseLimit("25"), 25);
+  });
+
+  it("defaults to 10 for negative/fractional values (ARY-184 F6)", () => {
+    assert.equal(parseLimit("-5"), 10);
+    assert.equal(parseLimit("2.5"), 10);
+    assert.equal(parseLimit("1"), 1);
   });
 });
 

@@ -421,7 +421,9 @@ async function computeSubjectsWithMetricsCore(
         (acc, q) => acc + (answersByQuestion.get(String(q._id)) ?? 0),
         0
       ),
-      firstQuestion: subjectQuestions[0].title,
+      // Cached distinct-subject list can lag a deletion of the subject's
+      // last question (ARY-184 F1); guard like the tags path below.
+      firstQuestion: subjectQuestions[0]?.title ?? "",
       totalPages,
     };
   });
