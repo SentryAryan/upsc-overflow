@@ -3,12 +3,12 @@ import { generateApiResponse } from "./api-response.helper";
 import { ApiResponse } from "./api-response.helper";
 
 export const errorHandler =
-  (
-    routeHandler: (req: NextRequest) => Promise<res<ApiResponse>>
-  ): ((req: NextRequest) => Promise<res<ApiResponse>>) =>
-  async (req: NextRequest): Promise<res<ApiResponse>> => {
+  <C = unknown>(
+    routeHandler: (req: NextRequest, context: C) => Promise<res<ApiResponse>>
+  ): ((req: NextRequest, context: C) => Promise<res<ApiResponse>>) =>
+  async (req: NextRequest, context: C): Promise<res<ApiResponse>> => {
     try {
-      return await routeHandler(req);
+      return await routeHandler(req, context);
     } catch (error: any) {
       console.log(error);
       console.log(error.message);

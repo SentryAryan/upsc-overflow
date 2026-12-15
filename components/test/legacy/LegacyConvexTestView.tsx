@@ -16,13 +16,12 @@ import { useQuery } from "convex/react";
 import { Book, Brain } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export default function TestViewPage() {
+export default function LegacyConvexTestView({ testId: testIdProp }: { testId: string }) {
   // const [testData, setTestData] = useState<TestData | null>(null);
   // const [loading, setLoading] = useState(true);
   // const [error, setError] = useState<string | null>(null);
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const testId = searchParams.get("testId");
+  const testId = testIdProp;
   const testData = useQuery(
     api["test_table_functions"].testTableFunctions.getTestById,
     {

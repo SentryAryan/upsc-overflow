@@ -10,16 +10,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:unit": "node --test tests/unit/questionParams.test.mjs",
+    "test:unit": "node --test tests/unit/*.test.mjs",
     "format": "prettier --write .",
-    "cypress:open": "cypress open"
+    "cypress:open": "cypress open",
+    "test": "node --test tests/unit/*.test.mjs"
   },
   "dependencies": {
-    "@ai-sdk/anthropic": "^2.0.17",
-    "@ai-sdk/google": "^2.0.14",
-    "@ai-sdk/groq": "^2.0.19",
-    "@ai-sdk/openai": "^2.0.25",
-    "@ai-sdk/openai-compatible": "^1.0.15",
     "@ai-sdk/react": "^2.0.35",
     "@ark-ui/react": "^5.25.0",
     "@clerk/backend": "^1.32.2",

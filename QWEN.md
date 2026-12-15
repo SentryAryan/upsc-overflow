@@ -21,7 +21,7 @@ UPSC Overflow is a full-stack web application built with Next.js 15 and TypeScri
 - **Clerk** - Authentication and user management
 
 ### AI & External Services
-- **AI SDK** - Multiple AI providers (Anthropic, Google, Groq, OpenAI)
+- **AI SDK** - OpenAI-compatible calls through OpenRouter (`openrouter/free`)
 - **TinyMCE / Tiptap** - Rich text editors
 - **HugeIcons** - Icon library
 
@@ -70,11 +70,11 @@ public/                # Static assets
    # Convex
    NEXT_PUBLIC_CONVEX_URL=your_convex_url
    
-   # AI Providers (optional, based on what you plan to use)
-   OPENAI_API_KEY=your_openai_api_key
-   ANTHROPIC_API_KEY=your_anthropic_api_key
-   GOOGLE_GENERATIVE_AI_API_KEY=your_google_ai_api_key
-   GROQ_API_KEY=your_groq_api_key
+   # AI (OpenRouter free router)
+   OPEN_ROUTER_API_KEY=your_openrouter_api_key
+
+   # MongoDB
+   MONGO_DB_URI=your_mongodb_connection_string
    ```
 
 ### Available Scripts

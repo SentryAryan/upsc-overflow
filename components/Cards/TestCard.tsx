@@ -1,4 +1,3 @@
-import { models } from "@/app/test/page";
 import {
   Tooltip,
   TooltipContent,
@@ -9,7 +8,6 @@ import { Doc } from "@/convex/_generated/dataModel";
 import { format } from "date-fns";
 import { Book, Bot, Brain, MessageSquare } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { type ComponentType, type SVGProps } from "react";
 
 type Test = Doc<"tests">;
 
@@ -24,13 +22,7 @@ const TestCard = ({ test }: TestCardProps) => {
     ? format(new Date(test._creationTime), "MMM dd, yyyy 'at' hh:mm a")
     : "N/A";
 
-  const creatorName = test.creator || "AI Generated";
-  const AiModelIcon: ComponentType<SVGProps<SVGSVGElement>> = (models.find(
-    (model) => model.value === test.ai_model
-  )?.icon || Brain) as ComponentType<SVGProps<SVGSVGElement>>;
-  const aiModelName =
-    models.find((model) => model.value === test.ai_model)?.name ||
-    "AI Generated";
+  const aiModelSlug = test.ai_model || "openrouter/free";
 
   const metricsInfo = [
     {
@@ -64,7 +56,7 @@ const TestCard = ({ test }: TestCardProps) => {
   return (
     <div
       className="bg-card text-card-foreground rounded-lg border border-border shadow-[var(--shadow-mode)] transition-colors duration-200 p-6 w-full h-full flex flex-col cursor-pointer group animate-slide-up hover:border-ring/60"
-      onClick={() => router.push(`/test/view?testId=${test._id}`)}
+      onClick={() => router.push(`/test/view?testId=${test._id}&source=convex`)}
     >
       {/* Card Title and AI Model */}
       <div className="flex items-start justify-between mb-3 relative">
@@ -80,8 +72,8 @@ const TestCard = ({ test }: TestCardProps) => {
                 e.stopPropagation();
               }}
             >
-              <AiModelIcon className="h-3 w-3 mr-1" />
-              {aiModelName}
+              <Brain className="h-3 w-3 mr-1" />
+              {aiModelSlug}
             </TooltipTrigger>
             <TooltipContent
               onClick={(e) => {
@@ -89,7 +81,7 @@ const TestCard = ({ test }: TestCardProps) => {
               }}
               className="cursor-pointer"
             >
-              AI Model: {test.ai_model}
+              AI Model: {aiModelSlug}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>

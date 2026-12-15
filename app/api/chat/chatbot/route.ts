@@ -1,47 +1,31 @@
 import { streamText, UIMessage, convertToModelMessages } from "ai";
-import { createOpenRouter } from "@openrouter/ai-sdk-provider";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
-import { groq } from "@ai-sdk/groq";
+import {
+  openRouterChatModel,
+  openRouterReasoningOptions,
+  resolvedModelFromChunk,
+} from "@/lib/ai/openrouter";
 
-const openrouter = createOpenRouter({
-  apiKey: process.env.OPEN_ROUTER_API_KEY,
-});
-
-const google = createGoogleGenerativeAI({
-  apiKey: process.env.GOOGLE_API_KEY,
-});
+export const maxDuration = 60;
 
 export async function POST(req: Request) {
-  const {
-    messages,
-    model,
-    webSearch,
-    provider,
-  }: {
-    messages: UIMessage[];
-    model: string;
-    webSearch: boolean;
-    provider: string;
-  } = await req.json();
-
-  const modelReceived =
-    provider === "google"
-      ? google.chat(model)
-      : provider === "groq"
-        ? groq(model)
-        : openrouter.chat(model);
-  console.log("modelReceived =", modelReceived);
+  const { messages }: { messages: UIMessage[] } = await req.json();
 
   const result = streamText({
-    model: modelReceived,
+    model: openRouterChatModel(),
     messages: convertToModelMessages(messages),
     system:
       "You are a helpful assistant that can answer questions and help with tasks",
+    maxRetries: 2,
+    providerOptions: openRouterReasoningOptions(false),
   });
 
-  // send sources and reasoning back to the client
   return result.toUIMessageStreamResponse({
     sendSources: true,
     sendReasoning: true,
+    messageMetadata: ({ part }) => {
+      const modelId = resolvedModelFromChunk(part);
+      if (!modelId) return undefined;
+      return { modelId };
+    },
   });
 }

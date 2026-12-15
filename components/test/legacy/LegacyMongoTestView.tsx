@@ -21,13 +21,12 @@ interface TestData {
   updatedAt: string;
 }
 
-export default function TestViewPage() {
+export default function LegacyMongoTestView({ testId: testIdProp }: { testId: string }) {
   const [testData, setTestData] = useState<TestData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const searchParams = useSearchParams();
   const router = useRouter();
-  const testId = searchParams.get("testId");
+  const testId = testIdProp;
 
   useEffect(() => {
     const fetchTest = async () => {

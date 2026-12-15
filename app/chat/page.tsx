@@ -1,7 +1,6 @@
 "use client";
 
 import { Response } from "@/components/ai-elements/response";
-import { SelectModelForm } from "@/components/Forms/select-model/SelectModelForm";
 import PulsatingLoader from "@/components/Loaders/PulsatingLoader";
 import ChatMenu from "@/components/Menu/chat/ChatMenu";
 import { Sidebar, SidebarBody } from "@/components/ui/aceternity/sidebar";
@@ -10,14 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChatTypeSchema } from "@/db/models/chat.model";
 import { ChatTabTypeSchema } from "@/db/models/chatTab.model";
 import { cn } from "@/lib/utils";
+import { resolvedChatModel } from "@/lib/ai/model";
 import { UIMessage, useChat } from "@ai-sdk/react";
 import { useUser } from "@clerk/nextjs";
-import {
-  SiGooglegemini,
-  SiNvidia,
-  SiClaude,
-  SiX,
-} from "@icons-pack/react-simple-icons";
 import axios from "axios";
 import { motion } from "framer-motion";
 import {
@@ -83,165 +77,6 @@ const suggestions = [
   "What is hyperelasticity?",
 ];
 
-export const models = [
-  // {
-  //   name: "DeepSeek: DeepSeek V3.1 (free)",
-  //   value: "deepseek/deepseek-chat-v3.1:free",
-  //   isReasoningAvailable: true,
-  //   provider: "openrouter",
-  //   icon: Brain,
-  // },
-  {
-    name: "TNG: DeepSeek R1T2 Chimera (free)",
-    value: "tngtech/deepseek-r1t2-chimera:free",
-    isReasoningAvailable: true,
-    provider: "openrouter",
-    icon: Brain,
-  },
-  {
-    name: "Google: Gemini 2.5 Pro",
-    value: "models/gemini-2.5-pro",
-    isReasoningAvailable: true,
-    provider: "google",
-    icon: SiGooglegemini,
-  },
-  {
-    name: "Google: Gemini 2.5 Flash",
-    value: "models/gemini-2.5-flash",
-    isReasoningAvailable: true,
-    provider: "google",
-    icon: SiGooglegemini,
-  },
-  {
-    name: "Google: Gemini 2.5 Flash-Lite",
-    value: "models/gemini-2.5-flash-lite",
-    isReasoningAvailable: true,
-    provider: "google",
-    icon: SiGooglegemini,
-  },
-  {
-    name: "Google: Gemini 2.0 Flash",
-    value: "models/gemini-2.0-flash",
-    isReasoningAvailable: false,
-    provider: "google",
-    icon: SiGooglegemini,
-  },
-  // {
-  //   name: "Google: Gemini 2.0 Flash-Lite",
-  //   value: "models/gemini-2.0-flash-lite",
-  //   isReasoningAvailable: false,
-  //   provider: "google",
-  //   icon: SiGooglegemini,
-  // },
-  {
-    name: "Google: Gemini 2.0 Flash Experimental (free)",
-    value: "google/gemini-2.0-flash-exp:free",
-    isReasoningAvailable: false,
-    provider: "openrouter",
-    icon: SiGooglegemini,
-  },
-  // // Groq Models
-  // {
-  //   name: "Groq: Compound",
-  //   value: "groq/compound",
-  //   isReasoningAvailable: false,
-  //   provider: "groq",
-  //   icon: Brain,
-  // },
-  // {
-  //   name: "Llama 3.3 70B",
-  //   value: "llama-3.3-70b-versatile",
-  //   isReasoningAvailable: false,
-  //   provider: "groq",
-  //   icon: Brain,
-  // },
-  // {
-  //   name: "Qwen3-32B",
-  //   value: "qwen/qwen3-32b",
-  //   isReasoningAvailable: true,
-  //   provider: "groq",
-  //   icon: Brain,
-  // },
-  // // Anthropic Models
-  // {
-  //   name: "Claude Opus 4.1",
-  //   value: "claude-opus-4-1-20250805",
-  //   isReasoningAvailable: true,
-  //   provider: "anthropic",
-  //   icon: Brain,
-  // },
-  // {
-  //   name: "Claude Opus 4",
-  //   value: "claude-opus-4-20250514",
-  //   isReasoningAvailable: true,
-  //   provider: "anthropic",
-  //   icon: SiClaude,
-  // },
-  // {
-  //   name: "Claude Sonnet 4",
-  //   value: "claude-sonnet-4-20250514",
-  //   isReasoningAvailable: true,
-  //   provider: "anthropic",
-  //   icon: SiClaude,
-  // },
-  // {
-  //   name: "Claude Sonnet 3.7",
-  //   value: "claude-3-7-sonnet-latest",
-  //   isReasoningAvailable: true,
-  //   provider: "anthropic",
-  //   icon: SiClaude,
-  // },
-  // {
-  //   name: "Claude Haiku 3.5",
-  //   value: "claude-3-5-haiku-latest",
-  //   isReasoningAvailable: false,
-  //   provider: "anthropic",
-  //   icon: SiClaude,
-  // },
-  // {
-  //   name: "Claude Haiku 3",
-  //   value: "claude-3-haiku-20240307",
-  //   isReasoningAvailable: false,
-  //   provider: "anthropic",
-  //   icon: SiClaude,
-  // },
-  //other openrouter models
-  {
-    name: "xAI: Grok 4 Fast (free)",
-    value: "x-ai/grok-4-fast:free",
-    isReasoningAvailable: true,
-    provider: "openrouter",
-    icon: SiX,
-  },
-  {
-    name: "NVIDIA: Nemotron Nano 9B V2 (free)",
-    value: "nvidia/nemotron-nano-9b-v2:free",
-    isReasoningAvailable: true,
-    provider: "openrouter",
-    icon: SiNvidia,
-  },
-  {
-    name: "Qwen: Qwen3 Coder 480B A35B (free)",
-    value: "qwen/qwen3-coder:free",
-    isReasoningAvailable: false,
-    provider: "openrouter",
-    icon: Brain,
-  },
-  {
-    name: "MoonshotAI: Kimi K2 0711 (free)",
-    value: "moonshotai/kimi-k2:free",
-    isReasoningAvailable: false,
-    provider: "openrouter",
-    icon: Brain,
-  },
-  {
-    name: "Z.AI: GLM 4.5 Air (free)",
-    value: "z-ai/glm-4.5-air:free",
-    isReasoningAvailable: true,
-    provider: "openrouter",
-    icon: Brain,
-  },
-];
 const limit = 5;
 
 {
@@ -512,7 +347,6 @@ function Chat({
 }: ChatProps) {
   const { user } = useUser();
   const [input, setInput] = useState("");
-  const [selectedModel, setSelectedModel] = useState(models[0].value);
   const [reasoningOpened, setReasoningOpened] = useState<String[]>([]);
   const [isMessageOpen, setIsMessageOpen] = useState<String[]>([]);
   const [reasoning, setReasoning] = useState<boolean>(false);
@@ -653,18 +487,7 @@ function Chat({
       }
       sendMessage(
         { text: input },
-        {
-          body: {
-            model: selectedModel,
-            reasoning: models.find((model) => model.value === selectedModel)
-              ?.isReasoningAvailable
-              ? reasoning
-              : false,
-            provider: models.find((model) => model.value === selectedModel)
-              ?.provider,
-            forTest: false,
-          },
-        }
+        { body: { reasoning } }
       );
       setInput("");
       // schedule a short scroll to the last attached message after DOM updates
@@ -711,14 +534,14 @@ function Chat({
           ...curr,
           {
             message: messages[messages.length - 2],
-            ai_model: selectedModel,
+            ai_model: resolvedChatModel(messages[messages.length - 1]),
           },
         ]);
         setChats((curr) => [
           ...curr,
           {
             message: messages[messages.length - 1],
-            ai_model: selectedModel,
+            ai_model: resolvedChatModel(messages[messages.length - 1]),
           },
         ]);
       }
@@ -730,12 +553,12 @@ function Chat({
         await axios.post("/api/chat/storeChat", {
           chatTab: selectedChatTab?._id?.toString() as string,
           message: messages[messages.length - 2],
-          ai_model: selectedModel,
+          ai_model: resolvedChatModel(messages[messages.length - 1]),
         });
         await axios.post("/api/chat/storeChat", {
           chatTab: selectedChatTab?._id?.toString() as string,
           message: messages[messages.length - 1],
-          ai_model: selectedModel,
+          ai_model: resolvedChatModel(messages[messages.length - 1]),
         });
         const name = messages[0].parts.filter((part) => part.type === "text")[0]
           .text;
@@ -946,11 +769,9 @@ function Chat({
                 message.parts
                   .filter((part) => part.type === "reasoning")[0]
                   .text.trim() !== "";
-              const ProviderIcon = models.find(
-                (model) =>
-                  model.value ===
-                  chats.find((chat) => chat.message.id === message.id)?.ai_model
-              )?.icon;
+              const resolvedModel = chats.find(
+                (chat) => chat.message.id === message.id
+              )?.ai_model;
               return (
                 <div
                   key={message.id}
@@ -975,24 +796,13 @@ function Chat({
                       ) : (
                         <User />
                       )
-                    ) : ProviderIcon ? (
-                      <ProviderIcon className="w-4 h-4 font-bold" />
                     ) : (
                       <Brain className="w-4 h-4 font-bold" />
                     )}
                     <span className="font-mono text-[11px] uppercase tracking-wide opacity-75 mr-2">
                       {message.role === "user"
                         ? `${user?.fullName || "User"}`
-                        : `${
-                            models.find(
-                              (model) =>
-                                model.value ===
-                                chats.find(
-                                  (chat) => chat.message.id === message.id
-                                )?.ai_model
-                            )?.name || "AI"
-                          }`}
-                      :
+                        : resolvedModel || "AI"}
                     </span>
                     <button
                       type="button"
@@ -1212,18 +1022,7 @@ function Chat({
                   sendMessage(
                     { text: input },
                     {
-                      body: {
-                        model: selectedModel,
-                        reasoning: models.find(
-                          (model) => model.value === selectedModel
-                        )?.isReasoningAvailable
-                          ? reasoning
-                          : false,
-                        provider: models.find(
-                          (model) => model.value === selectedModel
-                        )?.provider,
-                        forTest: false,
-                      },
+                      body: { reasoning },
                     }
                   );
                   setInput("");
@@ -1252,34 +1051,26 @@ function Chat({
 
           {/* Show spinner + Stop while waiting/streaming, otherwise Send button */}
           <div className="w-full flex flex-col sm:flex-row justify-end p-2 px-4 gap-4">
-            {/* Select Model */}
+            {/* Reasoning toggle */}
             <div className="w-full flex flex-col sm:flex-row justify-start gap-2">
-              <SelectModelForm
-                models={models}
-                selectedModel={selectedModel}
-                setSelectedModel={setSelectedModel}
-              />
-              {models.find((model) => model.value === selectedModel)
-                ?.isReasoningAvailable && (
-                <Button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setReasoning((curr) => !curr);
-                  }}
-                  type="button"
-                  variant="outline"
-                  className={cn(
-                    "w-full! sm:w-max! flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  hover:text-foreground! transition-transform ease-in-out duration-300 cursor-pointer font-bold! size-9",
-                    reasoning && "bg-muted! text-primary hover:text-primary!",
-                    "sm:w-10 sm:h-10"
-                  )}
-                >
-                  <Brain
-                    className={cn("w-4 h-4", reasoning && "text-primary")}
-                  />
-                  <p>Think</p>
-                </Button>
-              )}
+              <Button
+                onClick={(e) => {
+                  e.preventDefault();
+                  setReasoning((curr) => !curr);
+                }}
+                type="button"
+                variant="outline"
+                className={cn(
+                  "w-full! sm:w-max! flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  hover:text-foreground! transition-transform ease-in-out duration-300 cursor-pointer font-bold! size-9",
+                  reasoning && "bg-muted! text-primary hover:text-primary!",
+                  "sm:w-10 sm:h-10"
+                )}
+              >
+                <Brain
+                  className={cn("w-4 h-4", reasoning && "text-primary")}
+                />
+                <p>Think</p>
+              </Button>
             </div>
 
             {/* Send/Stop/Go-to-latest-message Buttons */}
