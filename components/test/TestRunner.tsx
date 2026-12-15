@@ -145,8 +145,16 @@ export default function TestRunner({
         saveTimerRef.current = null;
       }
       setSubmitting(true);
-      const latestAnswers = answers;
-      const latestMarked = marked;
+      const latestAnswers = latestRef.current.answers.length
+        ? latestRef.current.answers
+        : answers;
+      const latestMarked = latestRef.current.marked.length
+        ? latestRef.current.marked
+        : marked;
+      savedRef.current = {
+        answers: [...latestAnswers],
+        marked: [...latestMarked],
+      };
       const result = await persist(latestAnswers, latestMarked, {
         submit: true,
       });
@@ -181,20 +189,61 @@ export default function TestRunner({
     return () => clearInterval(interval);
   }, [attempt, clockOffsetMs, handleSubmit]);
 
+  const flushKeepalive = useCallback(() => {
+    if (submitRef.current) return;
+    const saved = savedRef.current;
+    if (!saved) return;
+    const latest = latestRef.current;
+    const changed =
+      JSON.stringify(saved.answers) !== JSON.stringify(latest.answers) ||
+      JSON.stringify(saved.marked) !== JSON.stringify(latest.marked);
+    if (!changed) return;
+    if (saveTimerRef.current) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    const body = JSON.stringify({
+      answers: latest.answers,
+      marked: latest.marked,
+    });
+    try {
+      void fetch(`/api/tests/attempts/${attemptId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body,
+        keepalive: true,
+        credentials: "same-origin",
+      })
+        .then((response) => {
+          if (response.ok) {
+            savedRef.current = {
+              answers: [...latest.answers],
+              marked: [...latest.marked],
+            };
+          }
+        })
+        .catch(() => undefined);
+    } catch {
+      // Navigation teardown; nothing else can be done here.
+    }
+  }, [attemptId]);
+
+  useEffect(() => {
+    const onPageHide = () => flushKeepalive();
+    window.addEventListener("pagehide", onPageHide);
+    window.addEventListener("beforeunload", onPageHide);
+    return () => {
+      window.removeEventListener("pagehide", onPageHide);
+      window.removeEventListener("beforeunload", onPageHide);
+    };
+  }, [flushKeepalive]);
+
   useEffect(() => {
     return () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      const saved = savedRef.current;
-      if (!saved || submitRef.current) return;
-      const latest = latestRef.current;
-      const changed =
-        JSON.stringify(saved.answers) !== JSON.stringify(latest.answers) ||
-        JSON.stringify(saved.marked) !== JSON.stringify(latest.marked);
-      if (changed && persistRef.current) {
-        void persistRef.current(latest.answers, latest.marked);
-      }
+      flushKeepalive();
     };
-  }, []);
+  }, [flushKeepalive]);
 
   const scheduleSave = (
     nextAnswers: (number | null)[],
