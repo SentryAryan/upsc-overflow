@@ -68,6 +68,17 @@ export const GET = errorHandler(async (_req: NextRequest) => {
       inProgressAttemptId: inProgress ? String(inProgress._id) : null,
       bestScore,
       attemptsCount: paperAttempts.length,
+      // ARY-188: every attempt for this paper (newest first, matching the
+      // sort above) so the UI can list/open each one. Summary fields above
+      // stay unchanged for backward compatibility.
+      attempts: paperAttempts.map((attempt) => ({
+        _id: String(attempt._id),
+        status: attempt.status,
+        result: attempt.result || null,
+        submittedAt: attempt.submittedAt || null,
+        startedAt: attempt.startedAt || null,
+        createdAt: attempt.createdAt,
+      })),
     };
   });
 

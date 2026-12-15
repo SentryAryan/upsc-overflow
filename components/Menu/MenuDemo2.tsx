@@ -16,13 +16,15 @@ import {
   SignedOut,
   UserButton,
 } from "@clerk/nextjs";
-import { LogIn, LogOut, UserPlus, Settings } from "lucide-react";
+import { LogIn, LogOut, UserPlus, Settings, SlidersHorizontal } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { SwitchDemo } from "../Switch/SwitchDemo";
 import { Button } from "../ui/button";
 import { RootState } from "../../lib/redux/store";
 import { useSelector } from "react-redux";
 
 export default function MenuDemo2() {
+  const router = useRouter();
   const handleNoteSubmit = (note: string) => {
     console.log("Submitted note:", note);
   };
@@ -89,6 +91,17 @@ export default function MenuDemo2() {
 
                 {/* When user is signed in */}
                 <SignedIn>
+                  <FloatingActionPanelButton
+                    onClick={() => router.push("/settings")}
+                  >
+                    <Button
+                      className="cursor-pointer w-full h-full hover:scale-105 transition-all duration-300"
+                      variant="outline"
+                    >
+                      <SlidersHorizontal className="h-4 w-4" />
+                      Settings
+                    </Button>
+                  </FloatingActionPanelButton>
                   <FloatingActionPanelButton
                     onClick={() => console.log("Theme Settings")}
                   >

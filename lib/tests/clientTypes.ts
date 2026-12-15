@@ -62,6 +62,15 @@ export interface AttemptSummary {
   submittedAt: string | null;
 }
 
+export interface AttemptListItem {
+  _id: string;
+  status: "in_progress" | "submitted" | "expired";
+  result: AttemptResult | null;
+  submittedAt: string | null;
+  startedAt: string | null;
+  createdAt: string;
+}
+
 export interface TestPaperSummary {
   _id: string;
   subject: string;
@@ -75,4 +84,7 @@ export interface TestPaperSummary {
   inProgressAttemptId: string | null;
   bestScore: number | null;
   attemptsCount: number;
+  // ARY-188: all attempts for this paper, newest first. Optional so older
+  // payloads (and the legacy text-test path) still type-check.
+  attempts?: AttemptListItem[];
 }

@@ -23,6 +23,8 @@ import {
   MessageCircle,
   PencilLine,
   BookOpenCheck,
+  Target,
+  Settings,
 } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
@@ -64,6 +66,8 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
     useState<string>("/conversation");
   const [testPath, setTestPath] = useState<string>("/test");
   const [allTestsPath, setAllTestsPath] = useState<string>("/allTests");
+  const [practicePath, setPracticePath] = useState<string>("/practice");
+  const [settingsPath, setSettingsPath] = useState<string>("/settings");
 
   const menuItems: MenuItem[] = isSignedIn && isLoaded
     ? [
@@ -91,44 +95,60 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
           url: testPath,
           icon: PencilLine,
         },
+        // ARY-188: Practice sits inside the desktop bar's first 7 items
+        // (slice(0, 7) below), so moving it here pushes Dashboard into the
+        // hamburger overlay on desktop. Settings stays in the overlay and
+        // is also linked from the MenuDemo2 panel.
         {
           id: 5,
+          title: "Practice",
+          url: practicePath,
+          icon: Target,
+        },
+        {
+          id: 6,
           title: "All Tests",
           url: allTestsPath,
           icon: BookOpenCheck,
         },
         {
-          id: 6,
+          id: 7,
           title: "Conversations",
           url: conversationPath,
           icon: MessageCircle,
         },
         {
-          id: 7,
+          id: 8,
           title: "Dashboard",
           url: dashboardPath,
           icon: LayoutDashboard,
         },
         {
-          id: 8,
+          id: 9,
           title: "Saved",
           url: savedPath,
           icon: Bookmark,
         },
         {
-          id: 9,
+          id: 10,
           title: "Community",
           url: communityPath,
           icon: Users,
         },
         {
-          id: 10,
+          id: 11,
+          title: "Settings",
+          url: settingsPath,
+          icon: Settings,
+        },
+        {
+          id: 12,
           title: "Popular Tags",
           url: popularTagsPath,
           icon: Tag,
         },
         {
-          id: 11,
+          id: 13,
           title: "Popular Subjects",
           url: popularSubjectsPath,
           icon: Book,
@@ -222,6 +242,20 @@ export const ScrollNavigationMenu: React.FC<ScrollNavbarProps> = ({
       const searchString = searchParams.toString();
       const fullPath = searchString ? `/allTests?${searchString}` : "/allTests";
       setAllTestsPath(fullPath);
+    }
+    if (pathname === "/practice") {
+      const searchString = searchParams.toString();
+      const fullPath = searchString
+        ? `/practice?${searchString}`
+        : "/practice";
+      setPracticePath(fullPath);
+    }
+    if (pathname === "/settings") {
+      const searchString = searchParams.toString();
+      const fullPath = searchString
+        ? `/settings?${searchString}`
+        : "/settings";
+      setSettingsPath(fullPath);
     }
   }, [pathname, searchParams]);
 
