@@ -1,6 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { AttemptInProgress, FinishedAttempt } from "@/lib/tests/clientTypes";
 import { formatClock } from "@/lib/tests/scoring";
 import axios from "axios";
@@ -27,6 +35,7 @@ export default function TestRunner({
   const [marked, setMarked] = useState<boolean[]>([]);
   const [remainingSec, setRemainingSec] = useState<number>(0);
   const [submitting, setSubmitting] = useState(false);
+  const [submitConfirmOpen, setSubmitConfirmOpen] = useState(false);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   const savedRef = useRef<{ answers: (number | null)[]; marked: boolean[] } | null>(
     null
@@ -356,13 +365,14 @@ export default function TestRunner({
             {question.options.map((option, index) => {
               const isPicked = selected === index;
               return (
-                <button
+                <Button
                   key={index}
                   type="button"
+                  variant="outline"
                   onClick={() => selectAnswer(index)}
-                  className={`w-full text-left flex items-start gap-3 rounded-md border px-4 py-3 transition-colors cursor-pointer ${
+                  className={`w-full h-auto justify-start whitespace-normal text-left px-4 py-3 ${
                     isPicked
-                      ? "border-primary bg-accent text-foreground"
+                      ? "border-primary bg-accent text-foreground hover:bg-accent"
                       : "border-border bg-background text-foreground hover:border-primary/60"
                   }`}
                 >
@@ -376,7 +386,7 @@ export default function TestRunner({
                     {OPTION_KEYS[index]}
                   </span>
                   <span className="text-[15px] leading-relaxed">{option}</span>
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -421,30 +431,31 @@ export default function TestRunner({
               const isAnswered = answers[index] !== null;
               const isFlagged = marked[index];
               return (
-                <button
+                <Button
                   key={index}
                   type="button"
+                  variant="ghost"
                   onClick={() => setCurrentIndex(index)}
                   title={`Question ${index + 1}${
                     isFlagged ? " (marked)" : isAnswered ? " (answered)" : ""
                   }`}
-                  className={`tnum aspect-square rounded-md border text-sm font-bold cursor-pointer relative ${
+                  className={`tnum aspect-square w-full h-auto px-0 py-0 rounded-md border text-sm font-bold relative shadow-none ${
                     isCurrent
                       ? "ring-2 ring-ring ring-offset-1 ring-offset-card"
                       : ""
                   } ${
                     isFlagged
-                      ? "bg-accent text-accent-foreground border-primary"
+                      ? "bg-accent text-accent-foreground border-primary hover:bg-accent hover:text-accent-foreground"
                       : isAnswered
-                        ? "bg-primary text-primary-foreground border-primary"
-                        : "bg-background text-muted-foreground border-border"
+                        ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90 hover:text-primary-foreground"
+                        : "bg-background text-muted-foreground border-border hover:bg-accent hover:text-accent-foreground"
                   }`}
                 >
                   {index + 1}
                   {isFlagged && (
                     <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-volt" />
                   )}
-                </button>
+                </Button>
               );
             })}
           </div>
@@ -452,15 +463,7 @@ export default function TestRunner({
             <span>Blue: answered · Outline: current · Dot: marked</span>
           </div>
           <Button
-            onClick={() => {
-              if (
-                window.confirm(
-                  `Submit the test now? ${answeredCount} of ${attempt.questionCount} questions are answered.`
-                )
-              ) {
-                void handleSubmit(false);
-              }
-            }}
+            onClick={() => setSubmitConfirmOpen(true)}
             disabled={submitting}
             className="w-full mt-4 font-bold"
           >
@@ -468,6 +471,38 @@ export default function TestRunner({
           </Button>
         </aside>
       </div>
+
+      <Dialog open={submitConfirmOpen} onOpenChange={setSubmitConfirmOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Submit the test now?</DialogTitle>
+            <DialogDescription>
+              {answeredCount} of {attempt.questionCount} questions are
+              answered. Unanswered questions score 0 and cannot be changed
+              after submitting.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setSubmitConfirmOpen(false)}
+              disabled={submitting}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                setSubmitConfirmOpen(false);
+                void handleSubmit(false);
+              }}
+              disabled={submitting}
+              className="font-bold"
+            >
+              {submitting ? "Submitting..." : "Submit test"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

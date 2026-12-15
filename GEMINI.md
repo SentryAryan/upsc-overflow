@@ -50,7 +50,7 @@ The `package.json` file contains the necessary scripts to run, build, and test t
 ## 3. Development Conventions
 
 *   **Code Style**: The project uses Prettier for automated code formatting and ESLint for linting to maintain a consistent codebase. The configurations can be found in `.prettierrc.json` and `eslint.config.mjs`.
-*   **Component-Based Architecture**: The project follows a component-based architecture, with reusable UI components located in the `components/` directory. It makes heavy use of `shadcn/ui`.
+*   **Component-Based Architecture**: The project follows a component-based architecture, with reusable UI components located in the `components/` directory. It makes heavy use of `shadcn/ui`. Per `AGENTS.md`, use shadcn/ui components from `components/ui/` (Select, Checkbox, Dialog, Button, Input, Switch, etc.) instead of native select, native checkbox/radio inputs, browser alert/confirm, or hand-styled native buttons where a shadcn equivalent exists; exceptions must be noted.
 *   **File Structure**: The main application logic is within the `app/` directory, following the Next.js App Router paradigm. API routes, pages, and layouts are organized here.
 *   **Backend Schema**: The Convex database schema is defined in `convex/schema.ts`. It currently includes tables for `messages` and `reactions`, suggesting a real-time chat or commenting system is a key feature.
 *   **Authentication**: Route protection is handled by the Clerk middleware in `middleware.ts`. It specifies which routes are public and which require authentication.

@@ -1,6 +1,14 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import subjects from "@/lib/constants/subjects";
 import axios from "axios";
 import { Brain, Loader2 } from "lucide-react";
@@ -94,38 +102,38 @@ export default function TestGenerator() {
           <label htmlFor="subject" className="text-sm font-semibold">
             Subject
           </label>
-          <select
-            id="subject"
+          <Select
             value={subject}
-            onChange={(event) => setSubject(event.target.value)}
+            onValueChange={setSubject}
             disabled={generating}
-            className="w-full bg-background border border-border rounded-md px-3 py-2 text-foreground"
           >
-            {subjects.map((item) => (
-              <option key={item} value={item}>
-                {item}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="subject" className="w-full">
+              <SelectValue placeholder="Pick a subject" />
+            </SelectTrigger>
+            <SelectContent>
+              {subjects.map((item) => (
+                <SelectItem key={item} value={item}>
+                  {item}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">Questions</span>
           <div className="flex gap-2 flex-wrap">
             {COUNTS.map((value) => (
-              <button
+              <Button
                 key={value}
                 type="button"
+                variant={count === value ? "default" : "outline"}
                 onClick={() => setCount(value)}
                 disabled={generating}
-                className={`tnum px-4 py-2 rounded-md border text-sm font-semibold cursor-pointer ${
-                  count === value
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background text-foreground border-border"
-                }`}
+                className="tnum font-semibold"
               >
                 {value} questions
-              </button>
+              </Button>
             ))}
           </div>
           <p className="text-xs text-muted-foreground">
@@ -138,38 +146,38 @@ export default function TestGenerator() {
           <span className="text-sm font-semibold">Difficulty</span>
           <div className="flex gap-2 flex-wrap">
             {DIFFICULTIES.map((value) => (
-              <button
+              <Button
                 key={value}
                 type="button"
+                variant={difficulty === value ? "default" : "outline"}
                 onClick={() => setDifficulty(value)}
                 disabled={generating}
-                className={`px-4 py-2 rounded-md border text-sm font-semibold capitalize cursor-pointer ${
-                  difficulty === value
-                    ? "bg-primary text-primary-foreground border-primary"
-                    : "bg-background text-foreground border-border"
-                }`}
+                className="font-semibold capitalize"
               >
                 {value}
-              </button>
+              </Button>
             ))}
           </div>
         </div>
 
-        <label
-          htmlFor="focus-weak-areas"
+        <div
           className={`flex items-start gap-3 rounded-md border border-border p-3 ${
-            missedCount === 0 ? "opacity-60" : "cursor-pointer"
+            missedCount === 0 ? "opacity-60" : ""
           }`}
         >
-          <input
+          <Checkbox
             id="focus-weak-areas"
-            type="checkbox"
             checked={focusWeakAreas && missedCount > 0}
-            onChange={(event) => setFocusWeakAreas(event.target.checked)}
+            onCheckedChange={(checked) => setFocusWeakAreas(checked === true)}
             disabled={!statsLoaded || missedCount === 0 || generating}
             className="mt-1"
           />
-          <span className="flex flex-col gap-1">
+          <label
+            htmlFor="focus-weak-areas"
+            className={`flex flex-col gap-1 ${
+              missedCount === 0 || !statsLoaded ? "" : "cursor-pointer"
+            }`}
+          >
             <span className="text-sm font-semibold">
               Focus on my missed questions
             </span>
@@ -177,13 +185,13 @@ export default function TestGenerator() {
               {!statsLoaded
                 ? "Checking your recent attempts..."
                 : missedCount === 0
-                  ? "No missed questions yet. Submit a test to unlock this option."
+                  ? "No missed questions yet. Submit a test with at least 1 wrong answer first to unlock this option."
                   : `Uses your ${missedCount} recent missed question${
                       missedCount === 1 ? "" : "s"
                     } as topics for the new set.`}
             </span>
-          </span>
-        </label>
+          </label>
+        </div>
 
         {errorMessage && (
           <p className="text-sm rounded-md border border-destructive/40 bg-destructive/10 text-destructive px-3 py-2">
