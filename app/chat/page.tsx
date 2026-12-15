@@ -1,40 +1,69 @@
 "use client";
 
+// ARY-188: /chat is now the single canonical chat page. It merges the old
+// /chat stored-tabs behaviour (tabs in Mongo via createChatTab/getAllTabs/
+// getMessagesByChatTabId/storeChat/updateChatTabName, persisted on reply and
+// restored on load — no data migration) with the old /chatbot ai-elements
+// UI (Conversation/Message/PromptInput, Sources + Reasoning rendering,
+// copy/retry actions, resolved-model slug). Attachments are intentionally
+// omitted: file parts were never verified end-to-end against the routed
+// openrouter/free models, so no broken control is shipped. The Search
+// toggle is wired to a real backend flag (see app/api/chat/route.ts).
+
+import { Action, Actions } from "@/components/ai-elements/actions";
+import {
+  Conversation,
+  ConversationContent,
+  ConversationScrollButton,
+} from "@/components/ai-elements/conversation";
+import { Loader } from "@/components/ai-elements/loader";
+import { Message, MessageContent } from "@/components/ai-elements/message";
+import {
+  PromptInput,
+  PromptInputBody,
+  PromptInputButton,
+  type PromptInputMessage,
+  PromptInputSubmit,
+  PromptInputTextarea,
+  PromptInputToolbar,
+  PromptInputTools,
+} from "@/components/ai-elements/prompt-input";
+import { Reasoning, ReasoningContent, ReasoningTrigger } from "@/components/ai-elements/reasoning";
 import { Response } from "@/components/ai-elements/response";
+import {
+  Source,
+  Sources,
+  SourcesContent,
+  SourcesTrigger,
+} from "@/components/ai-elements/sources";
 import PulsatingLoader from "@/components/Loaders/PulsatingLoader";
 import ChatMenu from "@/components/Menu/chat/ChatMenu";
 import { Sidebar, SidebarBody } from "@/components/ui/aceternity/sidebar";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
+import { ProgressWithLabel } from "@/components/ui/progress-bar";
+import { chatModelFromMetadata, resolvedChatModel } from "@/lib/ai/model";
+import { cn } from "@/lib/utils";
 import { ChatTypeSchema } from "@/db/models/chat.model";
 import { ChatTabTypeSchema } from "@/db/models/chatTab.model";
-import { cn } from "@/lib/utils";
-import { chatModelFromMetadata, resolvedChatModel } from "@/lib/ai/model";
 import { UIMessage, useChat } from "@ai-sdk/react";
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { motion } from "framer-motion";
 import {
-  ArrowDown,
   Ban,
   Brain,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
+  CopyIcon,
+  GlobeIcon,
   MessageCircleMore,
   Plus,
-  Send,
+  RefreshCcwIcon,
   User,
-  Lightbulb,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import type React from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import useSound from "use-sound";
-import { ProgressWithLabel } from "@/components/ui/progress-bar";
 
 export type UseChatReturn = ReturnType<typeof useChat>;
 export type UseChatStatus = UseChatReturn["status"];
@@ -48,6 +77,7 @@ type ChatProps = {
   >;
   messages: UseChatReturn["messages"];
   sendMessage: UseChatReturn["sendMessage"];
+  regenerate: UseChatReturn["regenerate"];
   stop: UseChatReturn["stop"];
   status: UseChatReturn["status"];
   setMessages: UseChatReturn["setMessages"];
@@ -79,15 +109,13 @@ const suggestions = [
 
 const limit = 5;
 
-{
-  /* Chat Page Component */
-}
 export default function ChatPage() {
   const [open, setOpen] = useState(false);
   const [chatTabs, setChatTabs] = useState<ChatTabTypeSchema[]>([]);
   const [selectedChatTab, setSelectedChatTab] =
     useState<ChatTabTypeSchema | null>(null);
-  const { messages, sendMessage, stop, status, setMessages, error } = useChat();
+  const { messages, sendMessage, regenerate, stop, status, setMessages, error } =
+    useChat();
   const [chatTabsLoading, setChatTabsLoading] = useState<boolean>(true);
   const [totalChatTabs, setTotalChatTabs] = useState<number>(0);
 
@@ -106,8 +134,8 @@ export default function ChatPage() {
         setSelectedChatTab(response.data.data[0]);
       }
     } catch (error: any) {
-      console.log(error.response.data.message);
-      if (error.response.data.errors.includes("No chat tabs found")) {
+      console.log(error?.response?.data?.message);
+      if (error?.response?.data?.errors?.includes("No chat tabs found")) {
         const response = await axios.post(
           `/api/chat/createChatTab?chatTabsLength=${chatTabs.length}`,
           {
@@ -136,7 +164,7 @@ export default function ChatPage() {
       setChatTabs(response.data.data);
       setSelectedChatTab(response.data.data[0]);
     } catch (error: any) {
-      console.log(error.response.data.message);
+      console.log(error?.response?.data?.message);
     } finally {
       setChatTabsLoading(false);
     }
@@ -145,16 +173,16 @@ export default function ChatPage() {
   const fetchTotalChatTabs = async () => {
     try {
       const response = await axios.get(`/api/chat/getTotalChatTabs`);
-      console.log("total chat tabs =", response.data.data);
       setTotalChatTabs(response.data.data);
     } catch (error: any) {
-      console.log(error.response.data.message);
+      console.log(error?.response?.data?.message);
     }
   };
 
   useEffect(() => {
     fetchTotalChatTabs();
     fetchChatTabs();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -163,38 +191,28 @@ export default function ChatPage() {
     }
   }, [error]);
 
-  // useEffect(() => {
-  //   if (status === "ready") {
-  //     handleNewChatCreate();
-  //   }
-  // }, [status]);
-
   return (
-    <div className="w-full flex flex-col gap-6 items-center justify-center">
-      {/* Title */}
+    <div className="w-full flex flex-col gap-4 items-center">
       <div className="flex items-center justify-center gap-4 text-card-foreground mt-6 md:mt-2">
         <span className="inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-accent text-primary border border-border card-shadow-no-hover">
           <Brain className="w-4 h-4 sm:w-5 sm:h-5" />
         </span>
         <h1 className="text-4xl md:text-5xl font-bold text-foreground text-center">
-          AI Chat({messages.length})
+          Ask AI
         </h1>
       </div>
 
-      {/* Sidebar */}
       <div
         className={cn(
-          "rounded-md flex flex-col md:flex-row w-full flex-1 mx-auto bg-transparent overflow-hidden shadow-mode",
-          "h-screen pr-4 pl-0 border-2 border-border rounded-lg bg-background" // for your use case, use `h-screen` instead of `h-[60vh]`
+          "rounded-lg flex flex-col md:flex-row w-full flex-1 mx-auto overflow-hidden shadow-mode",
+          "h-[calc(100dvh-10rem)] min-h-[540px] border-2 border-border bg-background"
         )}
       >
         <Sidebar open={open} setOpen={setOpen}>
-          <SidebarBody className="justify-between gap-10 bg-backgound! sm:bg-transparent! min-h-screen! rounded-lg!">
+          <SidebarBody className="justify-between gap-10 bg-transparent h-full min-h-0 rounded-lg">
             <div className="flex flex-col flex-1 overflow-y-auto overflow-x-hidden gap-4 h-full">
-              {/* App Logo */}
               {open ? <Logo /> : <LogoIcon />}
 
-              {/* Create new Chat Button */}
               {open ? (
                 <Button
                   onClick={handleNewChatCreate}
@@ -209,7 +227,6 @@ export default function ChatPage() {
                 </span>
               )}
 
-              {/* Create new Chat Button */}
               {open && chatTabs.length < totalChatTabs ? (
                 <Button
                   onClick={() => {
@@ -228,17 +245,15 @@ export default function ChatPage() {
                 )
               )}
 
-              {/* Loader while waiting for chat tabs to load or when creating a new chat tab */}
               {chatTabsLoading && (
                 <div className="mt-8 w-full flex flex-col items-center justify-center py-4">
                   <PulsatingLoader />
                 </div>
               )}
 
-              {/* Chat Tabs */}
               {chatTabs.length > 0 && (
-                <div className="mt-8 flex flex-col gap-4 h-full! w-full!">
-                  {chatTabs.map((chatTab: ChatTabTypeSchema, index: number) => {
+                <div className="mt-8 flex flex-col gap-4 w-full">
+                  {chatTabs.map((chatTab: ChatTabTypeSchema) => {
                     const name =
                       chatTab.name.length > 15
                         ? `${chatTab.name.slice(0, 15)}...`
@@ -249,17 +264,16 @@ export default function ChatPage() {
                         className="w-full flex justify-center px-1"
                       >
                         <span
-                          key={chatTab?._id?.toString() as string}
                           onClick={() => {
                             if (status === "ready") {
                               setSelectedChatTab(chatTab);
                             }
                           }}
                           className={cn(
-                            "w-[95%] py-2 px-4 flex justify-start items-center gap-2 rounded-full! hover:bg-muted hover:text-primary cursor-pointer transition-all ease-in-out duration-300  border-2 border-border",
+                            "w-[95%] py-2 px-4 flex justify-start items-center gap-2 rounded-full hover:bg-muted hover:text-primary cursor-pointer transition-all ease-in-out duration-300 border-2 border-border",
                             selectedChatTab?._id?.toString() ===
                               chatTab?._id?.toString() &&
-                              "bg-muted shadow-md border-2! border-primary! text-primary"
+                              "bg-muted shadow-md border-primary text-primary"
                           )}
                         >
                           <MessageCircleMore width={20} height={20} />
@@ -268,12 +282,12 @@ export default function ChatPage() {
                       </div>
                     ) : (
                       <span
+                        key={chatTab?._id?.toString() as string}
                         className={cn(
-                          "rounded-full! flex flex-col items-center justify-center gap-2",
+                          "rounded-full flex flex-col items-center justify-center gap-2",
                           selectedChatTab?._id?.toString() ===
                             chatTab?._id?.toString() && "text-primary"
                         )}
-                        key={chatTab?._id?.toString() as string}
                       >
                         <MessageCircleMore width={20} height={20} />
                       </span>
@@ -282,31 +296,16 @@ export default function ChatPage() {
                 </div>
               )}
             </div>
-            {/* <div>
-            <SidebarLink
-              link={{
-                label: "Manu Arora",
-                href: "#",
-                icon: (
-                  <Image
-                    src="https://assets.aceternity.com/manu.png"
-                    className="h-7 w-7 flex-shrink-0 rounded-full"
-                    width={50}
-                    height={50}
-                    alt="Avatar"
-                  />
-                ),
-              }}
-            />
-          </div> */}
           </SidebarBody>
         </Sidebar>
+
         <Chat
           selectedChatTab={selectedChatTab}
           setChatTabs={setChatTabs}
           setSelectedChatTab={setSelectedChatTab}
           messages={messages}
           sendMessage={sendMessage}
+          regenerate={regenerate}
           stop={stop}
           status={status}
           setMessages={setMessages}
@@ -324,32 +323,26 @@ export default function ChatPage() {
   );
 }
 
-{
-  /* Chat Component */
-}
 function Chat({
   selectedChatTab,
   setChatTabs,
   setSelectedChatTab,
   messages,
   sendMessage,
+  regenerate,
   stop,
   status,
   setMessages,
-  error,
   chatTabs,
   handleNewChatCreate,
   chatTabsLoading,
-  chatTabsLength,
-  limit,
   totalChatTabs,
   fetchChatTabs,
 }: ChatProps) {
   const { user } = useUser();
   const [input, setInput] = useState("");
-  const [reasoningOpened, setReasoningOpened] = useState<String[]>([]);
-  const [isMessageOpen, setIsMessageOpen] = useState<String[]>([]);
   const [reasoning, setReasoning] = useState<boolean>(false);
+  const [webSearch, setWebSearch] = useState<boolean>(false);
   const [play] = useSound("/sounds/chat-completed-sound.mp3");
   const maxInputWords = useMemo(() => {
     return Math.floor(maxInputTokens * 0.75);
@@ -360,174 +353,41 @@ function Chat({
   const isInputValid = useMemo(() => {
     return currentWordsCount <= maxInputWords;
   }, [currentWordsCount, maxInputWords]);
-  // console.log("isInputValid =", isInputValid);
-  // console.log("currentWordsCount =", currentWordsCount);
-  // console.log("maxInputWords =", maxInputWords);
-  // console.log("error =", error);
-  // console.log("status =", status);
-  // console.log("messages =", messages);
-  // console.log(user);
-
-  // scrolling refs/state
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const lastMsgRef = useRef<HTMLDivElement | null>(null);
-  const rafRef = useRef<number | null>(null);
-  const timeoutRef = useRef<number | null>(null);
-  const [autoScroll, setAutoScroll] = useState(true);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [initialRender, setInitialRender] = useState<boolean>(true);
   const [isMessagesLoading, setIsMessagesLoading] = useState<boolean>(true);
+  const [initialRender, setInitialRender] = useState<boolean>(true);
   const [chats, setChats] = useState<MessageWithAiModel[]>([]);
-  // console.log("initialRender =", initialRender);
-  // console.log("selectedModel =", selectedModel);
 
-  const copyMessageToClipboard = async (
-    id: string,
-    parts: Array<{ type: string; text?: string }>
-  ) => {
-    const text = parts
-      .filter(
-        (part) => part && part.type === "text" && typeof part.text === "string"
-      )
-      .map((part) => part.text as string)
-      .join("\n");
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success("Message copied to clipboard");
-      setCopiedId(id);
-      setTimeout(() => setCopiedId(null), 1500);
-    } catch (e) {
-      toast.error("Failed to copy message to clipboard");
-    }
-  };
-
-  const checkIfAtBottom = () => {
-    const el = containerRef.current;
-    if (!el) return true;
-    const threshold = 100; // px tolerance
-    return el.scrollHeight - el.scrollTop - el.clientHeight < threshold;
-  };
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const onUserScroll = () => setAutoScroll(checkIfAtBottom());
-    el.addEventListener("scroll", onUserScroll, { passive: true });
-    return () => el.removeEventListener("scroll", onUserScroll);
-  }, []);
-
-  const scrollToBottom = (smooth = true) => {
-    const el = containerRef.current;
-    if (!el) return;
-    setAutoScroll(true);
-    const behavior = smooth ? "smooth" : "auto";
-    // Prefer scrolling to a bottom sentinel (or last message) if present
-    const target = bottomRef.current ?? lastMsgRef.current;
-    if (target) {
-      // small timeout to ensure DOM has updated
-      window.setTimeout(() => {
-        try {
-          target.scrollIntoView({
-            behavior: behavior as any,
-            block: "end",
-          });
-        } catch {
-          el.scrollTo({ top: el.scrollHeight, behavior });
-        }
-      }, 30);
+  const handlePromptSubmit = (message: PromptInputMessage) => {
+    const text = (message.text ?? input).trim();
+    if (!text) return;
+    if (status !== "ready" && status !== "error") return;
+    if (messages.length >= 10) {
+      toast.error(
+        "You can only have 10 messages in a chat tab for better performance, please create a new chat tab."
+      );
       return;
     }
-
-    // Fallback: scroll container to bottom smoothly with RAF/debounce
-    if (typeof requestAnimationFrame !== "undefined") {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-      if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
-      timeoutRef.current = window.setTimeout(() => {
-        rafRef.current = requestAnimationFrame(() => {
-          try {
-            el.scrollTo({ top: el.scrollHeight, behavior });
-          } catch {
-            el.scrollTop = el.scrollHeight;
-          }
-        });
-      }, 50);
-    } else {
-      el.scrollTop = el.scrollHeight;
-    }
-  };
-
-  // Ensure we start at the bottom on first mount or when messages change
-  // useEffect(() => {
-  //   if (status !== "streaming" && status !== "submitted") {
-  //     scrollToBottom(true);
-  //   }
-  // }, [messages]);
-
-  // Ensure we start at the bottom on first mount
-  // useEffect(() => {
-  //   scrollToBottom(true);
-  // }, []);
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (input.trim() && (status === "ready" || status === "error")) {
-      if (messages.length >= 10) {
-        toast.error(
-          "You can only have 10 messages in a chat tab for better performance, please create a new chat tab."
-        );
-        // handleNewChatCreate();
-        return;
-      }
-      if (!isInputValid) {
-        toast.error(
-          `You can only send up to ${maxInputWords} words, please reduce your message length.`
-        );
-        return;
-      }
-      sendMessage(
-        { text: input },
-        { body: { reasoning } }
+    if (!isInputValid) {
+      toast.error(
+        `You can only send up to ${maxInputWords} words, please reduce your message length.`
       );
-      setInput("");
-      // schedule a short scroll to the last attached message after DOM updates
-      window.setTimeout(() => scrollToBottom(true), 40);
+      return;
     }
+    sendMessage({ text }, { body: { reasoning, webSearch } });
+    setInput("");
   };
 
-  // auto-scroll when messages change, but only if user is at bottom
-  // useEffect(() => {
-  //   if (!autoScroll) return;
-  //   const el = containerRef.current;
-  //   if (!el) return;
-  //   if (rafRef.current) cancelAnimationFrame(rafRef.current);
-  //   if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
-  //   timeoutRef.current = window.setTimeout(() => {
-  //     rafRef.current = requestAnimationFrame(() => {
-  //       try {
-  //         el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
-  //       } catch {
-  //         lastMsgRef.current?.scrollIntoView({
-  //           behavior: "smooth",
-  //           block: "end",
-  //         });
-  //       }
-  //     });
-  //   }, 60);
-  //   return () => {
-  //     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-  //     if (timeoutRef.current) window.clearTimeout(timeoutRef.current);
-  //   };
-  // }, [messages, autoScroll]);
-
+  // Persist the finished user+assistant pair for the selected tab and
+  // name the tab from the first message (behaviour carried over from the
+  // pre-merge /chat page).
   const handleStoreChat = async () => {
     try {
-      // console.log("inside handleStoreChat");
       if (status === "ready") {
         play();
       }
       if (
         status === "streaming" &&
+        messages.length >= 2 &&
         messages[messages.length - 1]?.role === "assistant"
       ) {
         const liveModel = resolvedChatModel(messages[messages.length - 1]);
@@ -552,6 +412,7 @@ function Chat({
       }
       if (
         status === "ready" &&
+        messages.length >= 2 &&
         messages[messages.length - 1]?.role === "assistant" &&
         !initialRender
       ) {
@@ -574,8 +435,8 @@ function Chat({
           ai_model: resolvedChatModel(messages[messages.length - 1]),
         });
         const name = messages[0].parts.filter((part) => part.type === "text")[0]
-          .text;
-        if (messages.length === 2) {
+          ?.text;
+        if (messages.length === 2 && name) {
           const response = await axios.patch("/api/chat/updateChatTabName", {
             id: selectedChatTab?._id?.toString() as string,
             name,
@@ -590,12 +451,16 @@ function Chat({
         }
       }
     } catch (error: any) {
-      console.log(error.response.data.message);
+      console.log(error?.response?.data?.message);
     }
   };
 
   const handleGetCurrentMessagesByChatTabId = async () => {
     try {
+      if (!selectedChatTab) {
+        setIsMessagesLoading(false);
+        return;
+      }
       setIsMessagesLoading(true);
       const response = await axios.get(
         `/api/chat/getMessagesByChatTabId?chatTab=${
@@ -605,21 +470,14 @@ function Chat({
       setMessages(
         response.data.data.map((chat: ChatTypeSchema) => chat.message)
       );
-      const openedMessages = response.data.data
-        .slice()
-        .map((chat: ChatTypeSchema) => chat.message.id);
-      setIsMessageOpen(openedMessages);
       setChats(
         response.data.data.map((chat: ChatTypeSchema) => ({
           message: chat.message,
           ai_model: chat.ai_model,
         }))
       );
-      // console.log(
-      //   response.data.data.map((chat: ChatTypeSchema) => chat.message)
-      // );
     } catch (error: any) {
-      console.log(error.response.data.message);
+      console.log(error?.response?.data?.message);
       setMessages([]);
     } finally {
       setIsMessagesLoading(false);
@@ -628,481 +486,229 @@ function Chat({
 
   useEffect(() => {
     handleStoreChat();
-    // if (status === "ready") {
-    //   handleNewChatCreate();
-    // }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status]);
 
   useEffect(() => {
     if (!initialRender) {
       handleGetCurrentMessagesByChatTabId();
+    } else {
+      setIsMessagesLoading(false);
     }
     setInitialRender(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedChatTab]);
 
-  // effect to open and close reasoning in real time
-  useEffect(() => {
-    // if thinking is streaming then display thinking(initially hidden)
-    if (
-      messages.length > 0 &&
-      messages[messages.length - 1].parts.filter(
-        (part) => part.type === "reasoning"
-      )[0]?.state === "streaming"
-    ) {
-      if (!reasoningOpened.includes(messages[messages.length - 1].id)) {
-        setReasoningOpened([
-          ...reasoningOpened,
-          messages[messages.length - 1].id,
-        ]);
-      }
-    }
-
-    // hide reasoning and message text if it was stopped abruptly
-    for (const message of messages) {
-      // reasoning part
-      if (
-        message.parts.filter((part) => part.type === "reasoning")[0]?.state ===
-          "streaming" &&
-        status === "ready"
-      ) {
-        setReasoningOpened(reasoningOpened.filter((id) => id !== message.id));
-      }
-
-      // message text part
-      if (
-        message.parts.filter((part) => part.type === "text")[0]?.state ===
-          "streaming" &&
-        status === "ready" &&
-        !initialRender
-      ) {
-        setIsMessageOpen(isMessageOpen.filter((id) => id !== message.id));
-      }
-    }
-
-    // if thinking is done the hide thinking
-    if (
-      messages.length > 0 &&
-      messages[messages.length - 1].parts.filter(
-        (part) => part.type === "reasoning"
-      )[0]?.state === "done"
-    ) {
-      if (reasoningOpened.includes(messages[messages.length - 1].id)) {
-        setReasoningOpened(
-          reasoningOpened.filter(
-            (id) => id !== messages[messages.length - 1].id
-          )
-        );
-      }
-    }
-
-    // if message text is streaming then display message text(initially hidden)
-    // for assistant message
-    if (
-      messages.length > 0 &&
-      messages[messages.length - 1].parts.filter(
-        (part) => part.type === "text"
-      )[0]?.state === "streaming"
-    ) {
-      if (!isMessageOpen.includes(messages[messages.length - 1].id)) {
-        setIsMessageOpen([...isMessageOpen, messages[messages.length - 1].id]);
-      }
-    }
-
-    // for user message
-    if (messages.length > 0 && messages[messages.length - 1].role === "user") {
-      if (!isMessageOpen.includes(messages[messages.length - 1].id)) {
-        setIsMessageOpen([...isMessageOpen, messages[messages.length - 1].id]);
-      }
-    }
-  }, [messages]);
+  const lastMessageId = messages[messages.length - 1]?.id;
 
   return (
-    <div className="container mx-auto flex flex-col items-center w-full px-4 gap-8 pt-12 md:pt-4 min-h-screen scroll-smooth">
-      {/* Spotlight */}
-      
-
-      {/* Messages */}
-      <div
-        className={cn(
-          "w-full bg-background border-mode rounded-lg p-4 md:p-6 card-shadow-no-hover min-h-screen scroll-smooth ",
-          isMessagesLoading && "flex items-center justify-center"
-        )}
-      >
-        {/* Messages */}
-        {!isMessagesLoading ? (
-          <div
-            ref={containerRef}
-            className={`w-full flex flex-col gap-3 scroll-smooth`}
-          >
-            {/* Suggestions */}
-            {messages.length === 0 && input.trim() === "" && (
-              <div className="w-full flex flex-col items-center justify-center py-4">
-                <div className="flex flex-col items-center">
-                  {user?.imageUrl ? (
-                    <Image
-                      src={user?.imageUrl}
-                      alt="User"
-                      width={56}
-                      height={56}
-                      className="rounded-full ring-2 ring-primary/20 shadow-sm"
-                    />
-                  ) : (
-                    <User className="w-12 h-12" />
-                  )}
-                  <p className="mt-3 text-xl md:text-2xl font-bold text-center">
-                    How can I help you, {user?.fullName || "User"}?
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground text-center">
-                    Try one of these questions to get started
-                  </p>
-                </div>
-                <div className="mt-6 flex flex-col gap-2 max-w-2xl w-full">
-                  {suggestions.map((s: string) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setInput(s)}
-                      className="group w-full text-left px-4 py-3 rounded-lg border border-border bg-background hover:border-ring/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <span className="text-sm md:text-base">{s}</span>
-                        <Send className="w-4 h-4 text-primary opacity-0 group-hover:opacity-100" />
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Messages */}
-            {messages.map((message, i) => {
-              const isReasoningAvailable =
-                message.parts.filter((part) => part.type === "reasoning")
-                  .length > 0 &&
-                message.parts
-                  .filter((part) => part.type === "reasoning")[0]
-                  .text.trim() !== "";
-              const resolvedModel =
-                chatModelFromMetadata(message) ||
-                chats.find((chat) => chat.message.id === message.id)?.ai_model;
-              return (
-                <div
-                  key={message.id}
-                  ref={i === messages.length - 1 ? lastMsgRef : undefined}
-                  className={`whitespace-pre-wrap p-3 rounded-lg border flex flex-col gap-2 max-w-[85%] ${
-                    message.role === "user"
-                      ? "bg-primary text-primary-foreground border-primary ml-auto"
-                      : "bg-background border-border mr-auto"
-                  }`}
-                >
-                  {/* Message Header */}
-                  <section className="flex items-center gap-2">
-                    {message.role === "user" ? (
-                      user?.imageUrl ? (
-                        <Image
-                          src={user?.imageUrl}
-                          alt="User"
-                          width={24}
-                          height={24}
-                          className="rounded-full"
-                        />
-                      ) : (
-                        <User />
-                      )
-                    ) : (
-                      <Brain className="w-4 h-4 font-bold" />
-                    )}
-                    <span className="font-mono text-[11px] uppercase tracking-wide opacity-75 mr-2">
-                      {message.role === "user"
-                        ? `${user?.fullName || "User"}`
-                        : resolvedModel || "AI"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyMessageToClipboard(message.id, message.parts as any)
-                      }
-                      className={`ml-auto inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs opacity-80 hover:opacity-100 cursor-pointer font-bold ${
-                        copiedId === message.id ? "opacity-100" : ""
-                      } transition-opacity`}
-                      title="Copy message"
-                    >
-                      {copiedId === message.id ? (
-                        <>
-                          <Check className="w-3 h-3" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          <span>Copy</span>
-                        </>
-                      )}
-                    </button>
-                  </section>
-
-                  {/* Loader while streaming, indicating actual message or reasoning is still streaming */}
-                  {message.role === "assistant" &&
-                    (message.parts.filter((part) => part.type === "text")[0]
-                      ?.state === "streaming" ||
-                      message.parts.filter(
-                        (part) => part.type === "reasoning"
-                      )[0]?.state === "streaming") &&
-                    status === "streaming" && (
-                      <div className="w-full flex flex-col items-center justify-start py-4">
-                        <PulsatingLoader />
-                      </div>
-                    )}
-
-                  {/* Message Parts(Reasoning) */}
-                  {isReasoningAvailable && (
-                    <div className="w-full flex flex-col gap-2 text-muted-foreground mt-2">
-                      <span className="text-sm font-bold flex justify-start items-center gap-2">
-                        <Lightbulb className="w-4 h-4" />
-                        <p>
-                          {message.parts.filter(
-                            (part) => part.type === "reasoning"
-                          )[0].state === "streaming"
-                            ? "Thinking..."
-                            : "Thoughts"}
-                        </p>
-                        <Button
-                          variant="ghost"
-                          className="w-4 h-4"
-                          size="icon"
-                          onClick={() => {
-                            if (reasoningOpened.includes(message.id)) {
-                              setReasoningOpened(
-                                reasoningOpened.filter(
-                                  (id) => id !== message.id
-                                )
-                              );
-                            } else {
-                              setReasoningOpened([
-                                ...reasoningOpened,
-                                message.id,
-                              ]);
-                            }
-                          }}
-                        >
-                          {reasoningOpened.includes(message.id) ? (
-                            <ChevronUp className="w-4 h-4" />
-                          ) : (
-                            <ChevronDown className="w-4 h-4" />
-                          )}
-                        </Button>
-                      </span>
-
-                      {reasoningOpened.includes(message.id) &&
-                        message.parts
-                          .filter((part) => part.type === "reasoning")
-                          .map((part, i) => {
-                            return (
-                              <Response
-                                key={`${message.id}-${i}`}
-                                className="mt-1 leading-relaxed"
-                              >
-                                {part.text}
-                              </Response>
-                            );
-                          })}
-                    </div>
-                  )}
-
-                  {/* Show/Hide Messages Button */}
-                  <span className="text-sm font-bold flex justify-start items-center gap-2 mt-2">
-                    <MessageCircleMore className="w-4 h-4" />
-                    <p>
-                      {isMessageOpen.includes(message.id)
-                        ? "Hide Message"
-                        : "Show Message"}
-                    </p>
-                    <Button
-                      variant="ghost"
-                      className="w-4 h-4"
-                      size="icon"
-                      onClick={() => {
-                        if (isMessageOpen.includes(message.id)) {
-                          setIsMessageOpen(
-                            isMessageOpen.filter((id) => id !== message.id)
-                          );
-                        } else {
-                          setIsMessageOpen([...isMessageOpen, message.id]);
-                        }
-                      }}
-                    >
-                      {isMessageOpen.includes(message.id) ? (
-                        <ChevronUp className="w-4 h-4" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4" />
-                      )}
-                    </Button>
-                  </span>
-
-                  {/* Message Parts(Reasoning) through AI SDK provided component */}
-                  {/* {message.parts
-                    .filter((part) => part.type === "reasoning")
-                    .map((part, i) => {
-                      return (
-                        <Reasoning
-                          key={`${message.id}-${i}`}
-                          className="w-full"
-                          isStreaming={status === "streaming"}
-                        >
-                          <ReasoningTrigger />
-                          <ReasoningContent>{part.text}</ReasoningContent>
-                        </Reasoning>
-                      );
-                    })} */}
-
-                  {/* Message Parts(Text) */}
-                  {isMessageOpen.includes(message.id) &&
-                    message.parts
-                      .filter((part) => part.type === "text")
-                      .map((part, i) => {
-                        return (
-                          <Response
-                            key={`${message.id}-${i}`}
-                            className="leading-relaxed p-2"
-                          >
-                            {part.text}
-                          </Response>
-                        );
-                      })}
-                </div>
-              );
-            })}
+    <div className="flex flex-col flex-1 min-w-0 min-h-0">
+      <div className="flex-1 min-h-0 p-4 md:p-6">
+        {isMessagesLoading ? (
+          <div className="w-full h-full flex flex-col items-center justify-center py-4">
+            <PulsatingLoader />
           </div>
         ) : (
-          <div className="w-full flex flex-col items-center justify-center py-4">
-            <PulsatingLoader />
-          </div>
-        )}
+          <Conversation className="h-full w-full">
+            <ConversationContent>
+              {messages.length === 0 && input.trim() === "" && (
+                <div className="w-full flex flex-col items-center justify-center py-4">
+                  <div className="flex flex-col items-center">
+                    {user?.imageUrl ? (
+                      <Image
+                        src={user?.imageUrl}
+                        alt="User"
+                        width={56}
+                        height={56}
+                        className="rounded-full ring-2 ring-primary/20 shadow-sm"
+                      />
+                    ) : (
+                      <User className="w-12 h-12" />
+                    )}
+                    <p className="mt-3 text-xl md:text-2xl font-bold text-center">
+                      How can I help you, {user?.fullName || "User"}?
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground text-center">
+                      Try one of these questions to get started
+                    </p>
+                  </div>
+                  <div className="mt-6 flex flex-col gap-2 max-w-2xl w-full">
+                    {suggestions.map((s: string) => (
+                      <Button
+                        key={s}
+                        type="button"
+                        variant="outline"
+                        onClick={() => setInput(s)}
+                        className="w-full h-auto justify-start whitespace-normal text-left px-4 py-3"
+                      >
+                        {s}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-        {/* Show loader while waiting for response to start streaming */}
-        {status === "submitted" && (
-          <div className="ml-2 flex items-center justify-start mt-6">
-            <PulsatingLoader />
-          </div>
+              {messages.map((message) => {
+                const sourceParts = message.parts.filter(
+                  (part) => part.type === "source-url"
+                );
+                const messageModel =
+                  message.role === "assistant"
+                    ? chatModelFromMetadata(message) ||
+                      chats.find((chat) => chat.message.id === message.id)
+                        ?.ai_model ||
+                      resolvedChatModel(message)
+                    : undefined;
+                const isLastAssistant =
+                  message.role === "assistant" && message.id === lastMessageId;
+                return (
+                  <div key={message.id}>
+                    {message.role === "assistant" &&
+                      sourceParts.length > 0 && (
+                        <Sources>
+                          <SourcesTrigger count={sourceParts.length} />
+                          {sourceParts.map((part, i) => (
+                            <SourcesContent key={`${message.id}-${i}`}>
+                              <Source
+                                key={`${message.id}-${i}`}
+                                href={(part as any).url}
+                                title={(part as any).url}
+                              />
+                            </SourcesContent>
+                          ))}
+                        </Sources>
+                      )}
+                    {message.parts.map((part, i) => {
+                      if (part.type === "reasoning") {
+                        if (!part.text.trim()) return null;
+                        return (
+                          <Reasoning
+                            key={`${message.id}-${i}`}
+                            className="w-full"
+                            isStreaming={
+                              status === "streaming" &&
+                              message.id === lastMessageId &&
+                              i === message.parts.length - 1
+                            }
+                          >
+                            <ReasoningTrigger />
+                            <ReasoningContent>{part.text}</ReasoningContent>
+                          </Reasoning>
+                        );
+                      }
+                      if (part.type !== "text") return null;
+                      return (
+                        <React.Fragment key={`${message.id}-${i}`}>
+                          <Message from={message.role}>
+                            <MessageContent
+                              className={
+                                message.role === "user"
+                                  ? "bg-primary text-primary-foreground"
+                                  : "text-foreground bg-card border border-border"
+                              }
+                            >
+                              <Response>{part.text}</Response>
+                              {message.role === "assistant" && messageModel && (
+                                <span
+                                  className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground mt-1 block"
+                                  title="Resolved OpenRouter model that served this reply"
+                                >
+                                  Served by {messageModel}
+                                </span>
+                              )}
+                            </MessageContent>
+                          </Message>
+                          {isLastAssistant && status === "ready" && (
+                            <Actions className="mt-2">
+                              <Action
+                                onClick={() => regenerate()}
+                                label="Retry"
+                              >
+                                <RefreshCcwIcon className="size-3" />
+                              </Action>
+                              <Action
+                                onClick={() =>
+                                  navigator.clipboard.writeText(part.text)
+                                }
+                                label="Copy"
+                              >
+                                <CopyIcon className="size-3" />
+                              </Action>
+                            </Actions>
+                          )}
+                        </React.Fragment>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+              {status === "submitted" && <Loader />}
+            </ConversationContent>
+            <ConversationScrollButton />
+          </Conversation>
         )}
       </div>
 
-      {/* Chat Composer Input and Send Button */}
-      <div className="mt-6 fixed bottom-1 left-0 right-0 flex justify-center items-center w-screen px-6 md:px-10">
-        <form
-          onSubmit={handleSubmit}
-          className="container relative w-full flex flex-col justify-end items-center h-full bg-card rounded-lg border border-border shadow-[var(--shadow-mode)] max-w-5xl"
-        >
-          {/* <Input
-            className="p-4 rounded-none bg-transparent border-0 shadow-none resize-none focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none"
-            value={input}
-            placeholder="Type your message..."
-            onChange={(e) => setInput(e.currentTarget.value)}
-            disabled={status === "submitted" || status === "streaming"}
-          /> */}
-
-          <Textarea
-            className="py-6 px-4 pb-4 rounded-xl bg-background! border-mode font-md container! w-full! disabled:opacity-100! border-2 shadow-none! border-none! resize-none! ring-0! focus-visible:ring-0! focus-visible:ring-offset-0! focus-visible:outline-none! focus-visible:border-none! hover:outline-none! hover:ring-none! focus:outline-none! focus:ring-none! focus:ring-offset-none!"
-            rows={1}
-            style={{
-              height: "scroll",
-              minHeight: "60px",
-              maxHeight: "200px",
-            }}
-            onKeyDown={(e) => {
-              // Regular Enter will create new lines
-              if (e.key === "Enter") {
-                e.preventDefault();
-                if (
-                  input.trim() &&
-                  (status === "ready" || status === "error")
-                ) {
-                  if (messages.length >= 10) {
-                    toast.error(
-                      "You can only have 10 messages in a chat tab for better performance, please create a new chat tab."
-                    );
-                    // handleNewChatCreate();
-                    return;
-                  }
-
-                  if (!isInputValid) {
-                    toast.error(
-                      `You can only send up to ${maxInputWords} words, please reduce your message length.`
-                    );
-                    return;
-                  }
-
-                  sendMessage(
-                    { text: input },
-                    {
-                      body: { reasoning },
-                    }
-                  );
-                  setInput("");
-                  window.setTimeout(() => scrollToBottom(true), 40);
-                }
+      <div className="px-4 pb-4 flex flex-col gap-3">
+        <PromptInput onSubmit={handlePromptSubmit} className="w-full">
+          <PromptInputBody>
+            <PromptInputTextarea
+              onChange={(e) => setInput(e.target.value)}
+              value={input}
+              placeholder="Type your message..."
+            />
+          </PromptInputBody>
+          <PromptInputToolbar>
+            <PromptInputTools>
+              <PromptInputButton
+                variant={webSearch ? "default" : "ghost"}
+                onClick={() => setWebSearch((current) => !current)}
+                title="Answer from live web results and show sources"
+              >
+                <GlobeIcon size={16} />
+                <span>Search</span>
+              </PromptInputButton>
+              <PromptInputButton
+                variant={reasoning ? "default" : "ghost"}
+                onClick={() => setReasoning((current) => !current)}
+                title="Show the model's reasoning"
+              >
+                <Brain size={16} />
+                <span>Think</span>
+              </PromptInputButton>
+            </PromptInputTools>
+            <PromptInputSubmit
+              disabled={
+                !input.trim() ||
+                status === "streaming" ||
+                status === "submitted"
               }
-            }}
-            value={input}
-            placeholder="Type your message..."
-            onChange={(e) => setInput(e.currentTarget.value)}
-            disabled={status === "submitted" || status === "streaming"}
-          />
+              status={status}
+            />
+          </PromptInputToolbar>
+        </PromptInput>
 
-          {/* Show progress bar */}
-          <ProgressWithLabel
-            value={(currentWordsCount / maxInputWords) * 100}
-            colorFrom="bg-primary"
-            label={"Words Count"}
-            colorTo="bg-primary/90"
-            className="w-full"
-            duration={1500}
-            delay={150}
-            currentWordsCount={currentWordsCount}
-            maxInputWords={maxInputWords}
-          />
-
-          {/* Show spinner + Stop while waiting/streaming, otherwise Send button */}
-          <div className="w-full flex flex-col sm:flex-row justify-end p-2 px-4 gap-4">
-            {/* Reasoning toggle */}
-            <div className="w-full flex flex-col sm:flex-row justify-start gap-2">
-              <Button
-                onClick={(e) => {
-                  e.preventDefault();
-                  setReasoning((curr) => !curr);
-                }}
-                type="button"
-                variant="outline"
-                className={cn(
-                  "w-full! sm:w-max! flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  hover:text-foreground! transition-transform ease-in-out duration-300 cursor-pointer font-bold! size-9",
-                  reasoning && "bg-muted! text-primary hover:text-primary!",
-                  "sm:w-10 sm:h-10"
-                )}
-              >
-                <Brain
-                  className={cn("w-4 h-4", reasoning && "text-primary")}
-                />
-                <p>Think</p>
-              </Button>
-            </div>
-
-            {/* Send/Stop/Go-to-latest-message Buttons */}
-            <div className="w-full flex flex-col sm:flex-row gap-4 sm:gap-2 justify-end items-end sm:items-center">
-              {/* Go to latest button */}
-              <Button
-                type="button"
-                variant="outline"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollToBottom(true);
-                }}
-                className="w-full sm:w-max flex! justify-center! items-center! gap-2 px-3 py-1 text-sm rounded-md bg-background! text-foreground  transition-transform ease-in-out duration-300 cursor-pointer font-bold!"
-              >
-                Go to latest message{" "}
-                <ArrowDown className="w-4 h-4 font-bold!" />
-              </Button>
-
-              {/* View All Chats Tabs */}
+        <div className="flex items-start justify-between gap-3 flex-wrap">
+          <div className="w-full sm:w-64">
+            <ProgressWithLabel
+              value={(currentWordsCount / maxInputWords) * 100}
+              colorFrom="bg-primary"
+              label="Words Count"
+              colorTo="bg-primary/90"
+              className="w-full"
+              duration={1500}
+              delay={150}
+              currentWordsCount={currentWordsCount}
+              maxInputWords={maxInputWords}
+            />
+            {webSearch && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Search on: answers use live web results with sources.
+              </p>
+            )}
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="w-44">
               <ChatMenu
                 chatTabs={chatTabs}
                 setSelectedChatTab={setSelectedChatTab}
@@ -1113,49 +719,32 @@ function Chat({
                 totalChatTabs={totalChatTabs}
                 fetchChatTabs={fetchChatTabs}
               />
-
-              {/* Send/Stop button */}
-              {status === "submitted" || status === "streaming" ? (
-                <Button
-                  type="submit"
-                  variant="default"
-                  onClick={() => stop()}
-                  size="icon"
-                  className="w-full sm:w-max rounded-md transition-transform  px-2 py-4 bg-destructive/10 shadow-none border-1 border-destructive text-lg hover:bg-destructive/20!"
-                >
-                  <Ban className="h-6 w-6 text-destructive" />
-                  <span className="sr-only">Stop</span>
-                </Button>
-              ) : (
-                <Button
-                  type="submit"
-                  variant="default"
-                  size="icon"
-                  className="w-full sm:w-max rounded-md transition-transform  p-2"
-                >
-                  <Send className="h-6 w-6" />
-                  <span className="sr-only">Send</span>
-                </Button>
-              )}
             </div>
+            {(status === "submitted" || status === "streaming") && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                onClick={() => stop()}
+                className="border-destructive text-destructive hover:bg-destructive/10"
+                title="Stop generating"
+              >
+                <Ban className="h-5 w-5" />
+                <span className="sr-only">Stop</span>
+              </Button>
+            )}
           </div>
-        </form>
+        </div>
       </div>
-
-      {/* Bottom sentinel to ensure reliable scroll-to-bottom */}
-      <div ref={bottomRef} className="h-1" />
     </div>
   );
 }
 
-{
-  /* Logo Component */
-}
 export const Logo = () => {
   return (
     <Link
       href="#"
-      className="font-normal flex space-x-2 items-center text-sm text-black py-1 relative z-20"
+      className="font-normal flex space-x-2 items-center text-sm text-black dark:text-white py-1 relative z-20"
     >
       <div className="h-5 w-6 bg-black dark:bg-white rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
       <motion.span
@@ -1169,14 +758,11 @@ export const Logo = () => {
   );
 };
 
-{
-  /* Logo Icon Component */
-}
 export const LogoIcon = () => {
   return (
     <Link
       href="#"
-      className="font-normal flex space-x-2 items-center text-sm text-black py-1 relative z-20"
+      className="font-normal flex space-x-2 items-center text-sm text-black dark:text-white py-1 relative z-20"
     >
       <div className="h-5 w-6 bg-black dark:bg-white rounded-br-lg rounded-tr-sm rounded-tl-lg rounded-bl-sm flex-shrink-0" />
     </Link>

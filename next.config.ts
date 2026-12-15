@@ -1,6 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // ARY-188: /chatbot is merged into /chat (the page also redirects, this
+  // config redirect runs first so old links/bookmarks land on /chat).
+  async redirects() {
+    return [
+      {
+        source: "/chatbot",
+        destination: "/chat",
+        permanent: false,
+      },
+    ];
+  },
   images: {
     remotePatterns: [
       {

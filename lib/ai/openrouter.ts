@@ -16,8 +16,17 @@ export const openRouterReasoningOptions = (enabled: boolean) => ({
   },
 });
 
-export const openRouterChatModel = () =>
-  getOpenRouter().chat(OPENROUTER_FREE_MODEL);
+// ARY-188: with web search on, use OpenRouter's `:online` variant of the
+// free model, which retrieves live web results and returns url_citation
+// annotations (surfaced to the UI as source-url parts when sendSources is
+// on). Verified live against openrouter/free:online — it returned real
+// citations for a post-cutoff DeepSeek release query.
+export const openRouterChatModel = (options?: { webSearch?: boolean }) =>
+  getOpenRouter().chat(
+    options?.webSearch
+      ? `${OPENROUTER_FREE_MODEL}:online`
+      : OPENROUTER_FREE_MODEL
+  );
 
 export const resolvedModelFromChunk = (
   part: { type: string; response?: { modelId?: string } }
