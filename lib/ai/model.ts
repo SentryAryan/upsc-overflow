@@ -4,9 +4,15 @@ export type ChatMessageMetadata = {
   modelId?: string;
 };
 
+export const chatModelFromMetadata = (
+  message: { metadata?: unknown } | undefined
+): string | undefined => {
+  const metadata = message?.metadata as ChatMessageMetadata | undefined;
+  return metadata?.modelId || undefined;
+};
+
 export const resolvedChatModel = (
   message: { metadata?: unknown } | undefined
 ): string => {
-  const metadata = message?.metadata as ChatMessageMetadata | undefined;
-  return metadata?.modelId || OPENROUTER_FREE_MODEL;
+  return chatModelFromMetadata(message) || OPENROUTER_FREE_MODEL;
 };

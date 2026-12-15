@@ -44,6 +44,7 @@ import {
 } from "@/components/ai-elements/reasoning";
 import { Loader } from "@/components/ai-elements/loader";
 import { DefaultChatTransport } from 'ai';
+import { resolvedChatModel } from '@/lib/ai/model';
 
 const ChatBotDemo = () => {
   const [input, setInput] = useState("");
@@ -124,6 +125,14 @@ const ChatBotDemo = () => {
                           <Message from={message.role}>
                             <MessageContent className={message.role === "user" ? "bg-primary text-primary-foreground" : "text-foreground bg-card border border-border"}>
                               <Response>{part.text}</Response>
+                              {message.role === "assistant" && (
+                                <span
+                                  className="font-mono text-[10px] uppercase tracking-wide text-muted-foreground mt-1"
+                                  title="Resolved OpenRouter model that served this reply"
+                                >
+                                  Served by {resolvedChatModel(message)}
+                                </span>
+                              )}
                             </MessageContent>
                           </Message>
                           {message.role === "assistant" &&

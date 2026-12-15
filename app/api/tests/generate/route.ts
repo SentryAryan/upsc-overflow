@@ -23,9 +23,7 @@ const bodySchema = z.object({
   focusWeakAreas: z.boolean().optional().default(false),
 });
 
-type RouteContext = Record<string, never>;
-
-export const POST = errorHandler<RouteContext>(async (req: NextRequest) => {
+export const POST = errorHandler(async (req: NextRequest) => {
   const { userId } = await auth();
   if (!userId) {
     throw generateApiError(401, "Unauthorized", ["Unauthorized"]);

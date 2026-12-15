@@ -10,9 +10,7 @@ import { computeStreak, istDateKey } from "@/lib/tests/scoring";
 
 const DAILY_TARGET = 25;
 
-type RouteContext = Record<string, never>;
-
-export const GET = errorHandler<RouteContext>(async (_req: NextRequest) => {
+export const GET = errorHandler(async (_req: NextRequest) => {
   const { userId } = await auth();
   if (!userId) {
     throw generateApiError(401, "Unauthorized", ["Unauthorized"]);
@@ -27,17 +25,32 @@ export const GET = errorHandler<RouteContext>(async (_req: NextRequest) => {
   const papers = await TestPaper.find({ creator: userId }).lean();
   const paperById = new Map(papers.map((paper) => [String(paper._id), paper]));
 
+  const answeredCount = (attempt: object): number => {
+    const record = attempt as {
+      answers?: (number | null)[];
+      result?: { correct?: number; wrong?: number };
+    };
+    if (
+      typeof record.result?.correct === "number" &&
+      typeof record.result?.wrong === "number"
+    ) {
+      return record.result.correct + record.result.wrong;
+    }
+    return (record.answers || []).filter((answer) => typeof answer === "number")
+      .length;
+  };
+
   const today = istDateKey(new Date());
   const todayQuestions = finished
     .filter((attempt) => istDateKey(attempt.submittedAt || attempt.createdAt) === today)
-    .reduce((total, attempt) => total + (attempt.answers?.length || 0), 0);
+    .reduce((total, attempt) => total + answeredCount(attempt), 0);
 
   const totalCorrect = finished.reduce(
     (total, attempt) => total + (attempt.result?.correct || 0),
     0
   );
   const totalQuestions = finished.reduce(
-    (total, attempt) => total + (attempt.answers?.length || 0),
+    (total, attempt) => total + answeredCount(attempt),
     0
   );
   const totalScore = finished.reduce(

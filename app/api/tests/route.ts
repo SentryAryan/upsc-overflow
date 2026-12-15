@@ -7,9 +7,7 @@ import { generateApiResponse } from "@/lib/helpers/api-response.helper";
 import { generateApiError } from "@/lib/helpers/api-error.helper";
 import { auth } from "@clerk/nextjs/server";
 
-type RouteContext = Record<string, never>;
-
-export const GET = errorHandler<RouteContext>(async (_req: NextRequest) => {
+export const GET = errorHandler(async (_req: NextRequest) => {
   const { userId } = await auth();
   if (!userId) {
     throw generateApiError(401, "Unauthorized", ["Unauthorized"]);

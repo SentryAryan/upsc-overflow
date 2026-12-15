@@ -31,6 +31,18 @@ export default function TestRunner({
   const savedRef = useRef<{ answers: (number | null)[]; marked: boolean[] } | null>(
     null
   );
+  const latestRef = useRef<{ answers: (number | null)[]; marked: boolean[] }>({
+    answers: [],
+    marked: [],
+  });
+  const persistRef = useRef<
+    | ((
+        nextAnswers: (number | null)[],
+        nextMarked: boolean[],
+        options?: { submit?: boolean }
+      ) => Promise<FinishedAttempt | null>)
+    | null
+  >(null);
   const submitRef = useRef(false);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -52,6 +64,10 @@ export default function TestRunner({
         setAnswers(inProgress.answers);
         setMarked(inProgress.marked);
         savedRef.current = {
+          answers: inProgress.answers,
+          marked: inProgress.marked,
+        };
+        latestRef.current = {
           answers: inProgress.answers,
           marked: inProgress.marked,
         };
@@ -116,10 +132,18 @@ export default function TestRunner({
     [attemptId, router, viewPath]
   );
 
+  useEffect(() => {
+    persistRef.current = persist;
+  }, [persist]);
+
   const handleSubmit = useCallback(
     async (auto: boolean) => {
       if (submitRef.current) return;
       submitRef.current = true;
+      if (saveTimerRef.current) {
+        clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
       setSubmitting(true);
       const latestAnswers = answers;
       const latestMarked = marked;
@@ -161,16 +185,16 @@ export default function TestRunner({
     return () => {
       if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
       const saved = savedRef.current;
-      if (!attempt || !saved || submitRef.current) return;
+      if (!saved || submitRef.current) return;
+      const latest = latestRef.current;
       const changed =
-        JSON.stringify(saved.answers) !== JSON.stringify(answers) ||
-        JSON.stringify(saved.marked) !== JSON.stringify(marked);
-      if (changed) {
-        void persist(answers, marked);
+        JSON.stringify(saved.answers) !== JSON.stringify(latest.answers) ||
+        JSON.stringify(saved.marked) !== JSON.stringify(latest.marked);
+      if (changed && persistRef.current) {
+        void persistRef.current(latest.answers, latest.marked);
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [answers, marked, attempt]);
+  }, []);
 
   const scheduleSave = (
     nextAnswers: (number | null)[],
@@ -178,6 +202,7 @@ export default function TestRunner({
   ) => {
     if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
     saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
       const saved = savedRef.current;
       if (
         saved &&
@@ -193,6 +218,7 @@ export default function TestRunner({
   const selectAnswer = (index: number) => {
     const nextAnswers = [...answers];
     nextAnswers[currentIndex] = index;
+    latestRef.current = { answers: nextAnswers, marked };
     setAnswers(nextAnswers);
     scheduleSave(nextAnswers, marked);
   };
@@ -200,6 +226,7 @@ export default function TestRunner({
   const toggleMarked = () => {
     const nextMarked = [...marked];
     nextMarked[currentIndex] = !nextMarked[currentIndex];
+    latestRef.current = { answers, marked: nextMarked };
     setMarked(nextMarked);
     scheduleSave(answers, nextMarked);
   };

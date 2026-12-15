@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChatTypeSchema } from "@/db/models/chat.model";
 import { ChatTabTypeSchema } from "@/db/models/chatTab.model";
 import { cn } from "@/lib/utils";
-import { resolvedChatModel } from "@/lib/ai/model";
+import { chatModelFromMetadata, resolvedChatModel } from "@/lib/ai/model";
 import { UIMessage, useChat } from "@ai-sdk/react";
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
@@ -530,30 +530,43 @@ function Chat({
         status === "streaming" &&
         messages[messages.length - 1]?.role === "assistant"
       ) {
-        setChats((curr) => [
-          ...curr,
-          {
-            message: messages[messages.length - 2],
-            ai_model: resolvedChatModel(messages[messages.length - 1]),
-          },
-        ]);
-        setChats((curr) => [
-          ...curr,
-          {
-            message: messages[messages.length - 1],
-            ai_model: resolvedChatModel(messages[messages.length - 1]),
-          },
-        ]);
+        const liveModel = resolvedChatModel(messages[messages.length - 1]);
+        setChats((curr) => {
+          const withoutPair = curr.filter(
+            (chat) =>
+              chat.message.id !== messages[messages.length - 2]?.id &&
+              chat.message.id !== messages[messages.length - 1]?.id
+          );
+          return [
+            ...withoutPair,
+            {
+              message: messages[messages.length - 2],
+              ai_model: liveModel,
+            },
+            {
+              message: messages[messages.length - 1],
+              ai_model: liveModel,
+            },
+          ];
+        });
       }
       if (
         status === "ready" &&
         messages[messages.length - 1]?.role === "assistant" &&
         !initialRender
       ) {
+        const finalModel = resolvedChatModel(messages[messages.length - 1]);
+        setChats((curr) =>
+          curr.map((chat) =>
+            chat.message.id === messages[messages.length - 1]?.id
+              ? { ...chat, ai_model: finalModel }
+              : chat
+          )
+        );
         await axios.post("/api/chat/storeChat", {
           chatTab: selectedChatTab?._id?.toString() as string,
           message: messages[messages.length - 2],
-          ai_model: resolvedChatModel(messages[messages.length - 1]),
+          ai_model: finalModel,
         });
         await axios.post("/api/chat/storeChat", {
           chatTab: selectedChatTab?._id?.toString() as string,
@@ -769,9 +782,9 @@ function Chat({
                 message.parts
                   .filter((part) => part.type === "reasoning")[0]
                   .text.trim() !== "";
-              const resolvedModel = chats.find(
-                (chat) => chat.message.id === message.id
-              )?.ai_model;
+              const resolvedModel =
+                chatModelFromMetadata(message) ||
+                chats.find((chat) => chat.message.id === message.id)?.ai_model;
               return (
                 <div
                   key={message.id}

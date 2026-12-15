@@ -6,7 +6,9 @@ import {
   GeneratedQuestion,
   QUESTION_COUNTS,
   buildGenerationPrompt,
+  normalizeOptions,
   questionSchema,
+  resolveCorrectIndex,
   validateQuestions,
 } from "./questionValidation";
 
@@ -15,9 +17,15 @@ export {
   QUESTION_COUNTS,
   buildGenerationPrompt,
   normalizeOptions,
+  resolveCorrectIndex,
   validateQuestions,
 };
-export type { Difficulty, GeneratedQuestion, QuestionCount } from "./questionValidation";
+export type {
+  Difficulty,
+  GeneratedQuestion,
+  QuestionCount,
+  RawGeneratedQuestion,
+} from "./questionValidation";
 
 export const generateQuestions = async ({
   subject,
